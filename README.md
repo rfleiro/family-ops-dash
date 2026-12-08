@@ -23,5 +23,7 @@ never collide and each can point at a different data source.
 
 The data repository and access token are entered at runtime, per dashboard, and
 stored only in the browser's own `localStorage`. Nothing is committed here — no
-data, no credentials, no analytics, no third-party scripts. All network requests
-go to `api.github.com` and nowhere else.
+data, no credentials, no analytics. No script is loaded from another site: the one
+third-party library (jsPDF 2.5.1, used by `mates/`) is a local copy in
+`shared/vendor/`. Data requests go only to `api.github.com`; some pages also load
+fonts from Google Fonts. Each page's content security policy enforces these limits.

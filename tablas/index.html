@@ -862,7 +862,7 @@ $('#discBtn').onclick=function(){
   if(!confirm('¿Desconectar este navegador? Los datos siguen guardados en tu repositorio.'))return;
   try{
     Object.keys(localStorage).forEach(function(k){if(k.indexOf(LSK)===0)localStorage.removeItem(k)});
-    localStorage.removeItem(LSC);localStorage.removeItem(LSL);
+    localStorage.removeItem(LSC);localStorage.removeItem(LSL);localStorage.removeItem('peques:name');
   }catch(e){}
   conn=null;active=null;profiles=[];dirty=false;show('connect');
 };

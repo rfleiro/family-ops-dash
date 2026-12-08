@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Iago">
+<meta name="apple-mobile-web-app-title" content="Juegos">
 <meta name="robots" content="noindex, nofollow">
-<title>Juegos de Iago</title>
+<title>Juegos</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23fbfaf4'/><ellipse cx='50' cy='44' rx='24' ry='28' fill='%23d6403b'/><path d='M50 72v20' stroke='%2369738a' stroke-width='4'/></svg>">
 <script>(function(){try{var t=localStorage.getItem('dash:theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);}catch(e){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -196,7 +196,7 @@ header.hdr{position:sticky;top:0;z-index:10;display:block;margin:0;padding:env(s
 <header class="hdr"><div class="hdr-in">
     <a class="back" id="hubLink" href="../">‹<span class="bt"> dashboards</span></a>
     <button class="ib" id="menuBtn" aria-label="Menú" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 7.5L8 2.5l6 5M3.5 6.5V13h3.5V9.5h2V13h3.5V6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1>Iago</h1>
+    <h1 id="title">Juegos</h1>
     <div class="stars" aria-label="Estrellas"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 1.6l1.9 4.1 4.4.5-3.3 3 .9 4.4L8 11.4l-3.9 2.2.9-4.4-3.3-3 4.4-.5L8 1.6z" fill="currentColor"/></svg><span id="starN">0</span></div>
     <button class="ib" id="sayBtn" aria-label="Repetir" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 6v4h3l4 3V3L5 6H2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M11.5 5.5a3.5 3.5 0 010 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
     <button class="ib" id="themeBtn" aria-label="Cambiar tema" title="Tema">◐</button>
@@ -212,7 +212,7 @@ header.hdr{position:sticky;top:0;z-index:10;display:block;margin:0;padding:env(s
     <div class="card">
       <h2>Para mamá y papá</h2>
       <div class="set"><span class="lb">Números hasta</span><div class="seg" data-pref="max"><button data-v="5">5</button><button data-v="10">10</button></div></div>
-      <div class="set"><span class="lb">Letras</span><div class="seg" data-pref="letters"><button data-v="name">I A G O</button><button data-v="all">Todas</button></div></div>
+      <div class="set"><span class="lb">Letras</span><div class="seg" data-pref="letters"><button data-v="name" id="nameBtn" hidden></button><button data-v="all">Todas</button></div></div>
       <div class="set"><span class="lb">Globos con</span><div class="seg" data-pref="balloons"><button data-v="letters">Letras</button><button data-v="numbers">Números</button></div></div>
       <div class="set"><span class="lb">Voz y sonidos</span><div class="seg" data-pref="sound"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
       <p class="note">Las rondas son de 5 ejercicios y no hay fallos ni tiempo. Las estrellas se guardan solo en este dispositivo. La voz es la del navegador y necesita un primer toque en pantalla para sonar.</p>
@@ -228,7 +228,7 @@ header.hdr{position:sticky;top:0;z-index:10;display:block;margin:0;padding:env(s
   <!-- FIN -->
   <section id="v-end" class="end" hidden>
     <div class="big">⭐⭐⭐⭐⭐</div>
-    <h2>¡Muy bien, Iago!</h2>
+    <h2 id="endTitle">¡Muy bien!</h2>
     <div class="row">
       <button class="game-btn g2" id="againBtn">Otra vez</button>
       <button class="game-btn g1" id="endMenuBtn">Menú</button>
@@ -247,7 +247,7 @@ function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function h(tag,attrs,html){var e=document.createElement(tag);for(var k in (attrs||{})){if(k==='text')e.textContent=attrs[k];else e.setAttribute(k,attrs[k])}if(html!=null)e.innerHTML=html;return e}
 
-var NAME='Iago',ROUND=5;
+var NAME='',ROUND=5;
 var WORDS=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'];
 var LN={A:'a',B:'be',C:'ce',D:'de',E:'e',F:'efe',G:'ge',I:'i',L:'ele',M:'eme',N:'ene',O:'o',P:'pe',R:'erre',S:'ese',T:'te',U:'u',V:'uve'};
 var PICS=[
@@ -267,17 +267,48 @@ var COLORS=['#d6403b','#1f4fd1','#1f8a4c','#c27a0e','#7a4fd1','#0e8fa8'];
 /* ─── ajustes y estrellas (solo en este dispositivo) ─── */
 var PREF={max:5,letters:'name',balloons:'letters',sound:1};
 var stars=0;
-try{var sv=JSON.parse(localStorage.getItem('iago:prefs')||'null');if(sv)for(var k in PREF)if(sv[k]!==undefined)PREF[k]=sv[k];stars=parseInt(localStorage.getItem('iago:stars')||'0',10)||0}catch(e){}
-function savePref(){try{localStorage.setItem('iago:prefs',JSON.stringify(PREF))}catch(e){}}
-function setStars(n){stars=n;$('#starN').textContent=n;try{localStorage.setItem('iago:stars',String(n))}catch(e){}}
+try{/* claves antiguas: otras que acaben igual */
+  ['prefs','stars'].forEach(function(s){if(localStorage.getItem('peques:'+s)!==null)return;Object.keys(localStorage).forEach(function(k){if(k.slice(-s.length-1)===':'+s)localStorage.setItem('peques:'+s,localStorage.getItem(k))})});
+  var sv=JSON.parse(localStorage.getItem('peques:prefs')||'null');if(sv)for(var k in PREF)if(sv[k]!==undefined)PREF[k]=sv[k];stars=parseInt(localStorage.getItem('peques:stars')||'0',10)||0}catch(e){}
+function savePref(){try{localStorage.setItem('peques:prefs',JSON.stringify(PREF))}catch(e){}}
+function setStars(n){stars=n;$('#starN').textContent=n;try{localStorage.setItem('peques:stars',String(n))}catch(e){}}
 setStars(stars);
-function syncPrefs(){$$('[data-pref]').forEach(function(sg){var k=sg.dataset.pref;sg.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(String(PREF[k])===b.dataset.v))})})}
+
+/* ─── nombre: viene del repositorio privado, nunca del código ─── */
+function nameLetters(){
+  var out=[];
+  NAME.normalize('NFD').toUpperCase().split('').forEach(function(c){if(/^[A-Z]$/.test(c)&&LN[c]&&out.indexOf(c)<0)out.push(c)});
+  return out.length>=3?out:[];
+}
+function setName(n){
+  NAME=typeof n==='string'?n.trim().slice(0,24):'';
+  $('#title').textContent=NAME||'Juegos';
+  document.title=NAME?'Juegos de '+NAME:'Juegos';
+  $('#endTitle').textContent=NAME?'\u00A1Muy bien, '+NAME+'!':'\u00A1Muy bien!';
+  var l=nameLetters();$('#nameBtn').textContent=l.join(' ');$('#nameBtn').hidden=!l.length;
+  syncPrefs();
+}
+function loadName(){
+  try{
+    var c=JSON.parse(localStorage.getItem('tablas:conn')||'null');
+    if(!c){setName('');return}
+    setName(localStorage.getItem('peques:name')||'');
+    fetch('https://api.github.com/repos/'+c.repo+'/contents/peques/config.json',{cache:'no-store',headers:{'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json'}})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(j){
+        if(!j)return;
+        var d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),function(x){return x.charCodeAt(0)})));
+        setName(d.name);try{localStorage.setItem('peques:name',NAME)}catch(e){}
+      }).catch(function(){});
+  }catch(e){}
+}
+function syncPrefs(){$$('[data-pref]').forEach(function(sg){var k=sg.dataset.pref,cur=(k==='letters'&&!nameLetters().length)?'all':PREF[k];sg.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(String(cur)===b.dataset.v))})})}
 $$('[data-pref] button').forEach(function(b){b.onclick=function(){
   var k=b.parentNode.dataset.pref,v=b.dataset.v;
   PREF[k]=(k==='max'||k==='sound')?parseInt(v,10):v;savePref();syncPrefs();
   if(k==='sound'&&!PREF.sound&&window.speechSynthesis)speechSynthesis.cancel();
 }});
-syncPrefs();
+loadName();
 
 /* ─── voz y sonidos ─── */
 var voice=null,lastSay='';
@@ -358,7 +389,7 @@ function correct(){
 }
 function finish(){
   view('end');sfx('win');confetti(40);
-  say('\u00A1Muy bien, '+NAME+'! \u00A1Has ganado cinco estrellas!',false);
+  say('\u00A1Muy bien'+(NAME?', '+NAME:'')+'! \u00A1Has ganado cinco estrellas!',false);
 }
 
 /* ─── juego 1: cuenta y toca ─── */
@@ -397,7 +428,7 @@ function g1(){
 
 /* ─── juego 2: ¿con qué letra empieza? ─── */
 var lastWord='';
-function letterPool(){return PREF.letters==='name'?['I','A','G','O']:Object.keys(LN)}
+function letterPool(){var n=nameLetters();return PREF.letters==='name'&&n.length?n:Object.keys(LN)}
 function g2(){
   var pool=letterPool();
   var cands=PICS.filter(function(p){return pool.indexOf(p[0])>=0&&p[1]!==lastWord});

@@ -242,7 +242,8 @@ var SVG_SND='<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d
 
 function norm(d){
   d=d||{};
-  var b=(d.best&&typeof d.best==="object")?d.best:{};
+  var src=(d.best&&typeof d.best==="object")?d.best:{}, b={};
+  Object.keys(src).forEach(function(k){var n=+src[k]; if(/^[mt][1-5]$/.test(k)&&n>0&&isFinite(n))b[k]=n});
   return {stars:Math.max(0,+d.stars||0),level:Math.min(5,Math.max(1,+d.level||1)),help:!!d.help,fmt:d.fmt==="24"?"24":"12",lang:d.lang==="en"?"en":"es",best:b};
 }
 function mergeData(remote,local){

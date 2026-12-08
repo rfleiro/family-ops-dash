@@ -298,7 +298,7 @@
       var db = h('button', { type: 'button', text: tr('disconnect') });
       db.onclick = function () {
         if (!confirm(tr('disconnectAsk'))) return;
-        try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(':cache:') > 0) localStorage.removeItem(k); }); localStorage.removeItem(KEYS.conn); localStorage.removeItem(KEYS.last); } catch (e) { }
+        try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(':cache:') > 0) localStorage.removeItem(k); }); localStorage.removeItem(KEYS.conn); localStorage.removeItem(KEYS.last); localStorage.removeItem('peques:name'); } catch (e) { }
         conn = null; active = null; profiles = []; dirty = false; updateChip(); setSync('off'); openConnect();
       };
       c.appendChild(h('div', { 'class': 'fam-foot' }, [gb, db]));

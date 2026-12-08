@@ -877,7 +877,7 @@ function renderLabels(){
 
 /* ---- table ---- */
 const rowsEl=document.getElementById("rows");
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderTable(){
   const q=norm(S.q);
   const th=document.getElementById("thStat"); th.hidden=S.layer==="cont"; document.getElementById("thCap").hidden=!!DS.noCap;
@@ -1456,7 +1456,7 @@ function progRender(){
   h+=weak.length?`<ul>${weak.slice(0,12).map(d=>`<li>${esc(NM(d))} <span class="muted">— ${esc(CS(d))}</span></li>`).join("")}</ul><div style="margin-top:10px"><button class="btn primary" id="poPractise">${esc(pt("practise"))}</button></div>`:`<div class="muted" style="font-size:13px">${esc(pt("none"))}</div>`;
   h+=`<h4>${esc(pt("recent"))}</h4>`;
   const loc=L==="gl"?"gl":L==="es"?"es":"en-GB";
-  h+=PD.sessions.length?`<ul>${PD.sessions.slice(0,8).map(s=>{const m=MODES[s.mode]?mt(s.mode).l:s.mode;return `<li>${esc(new Date(s.t).toLocaleDateString(loc,{day:"numeric",month:"short"}))} · ${esc(m)} · <b>${s.score}/${s.answered}</b> · ${Math.floor(s.secs/60)}:${String(s.secs%60).padStart(2,"0")}</li>`}).join("")}</ul>`:`<div class="muted" style="font-size:13px">${esc(pt("nosess"))}</div>`;
+  h+=PD.sessions.length?`<ul>${PD.sessions.slice(0,8).map(s=>{const m=MODES[s.mode]?mt(s.mode).l:s.mode;return `<li>${esc(new Date(s.t).toLocaleDateString(loc,{day:"numeric",month:"short"}))} · ${esc(m)} · <b>${+s.score||0}/${+s.answered||0}</b> · ${Math.floor((+s.secs||0)/60)}:${String((+s.secs||0)%60).padStart(2,"0")}</li>`}).join("")}</ul>`:`<div class="muted" style="font-size:13px">${esc(pt("nosess"))}</div>`;
   gEl("poBody").innerHTML=h;
   const pb=gEl("poPractise"); if(pb) pb.onclick=()=>{ poEl.hidden=true; if(S.scope!=="World") setScope("World"); if(!G.active) enterGame(); startGame(shuffle(weak.slice(0,10))) };
 }

@@ -269,7 +269,8 @@ function h(tag,attrs,html){var e=document.createElement(tag);for(var k in (attrs
 
 var NAME='',ROUND=5;
 var WORDS=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'];
-var LN={A:'a',B:'be',C:'ce',D:'de',E:'e',F:'efe',G:'ge',I:'i',L:'ele',M:'eme',N:'ene',O:'o',P:'pe',R:'erre',S:'ese',T:'te',U:'u',V:'uve'};
+var LN={A:'a',B:'be',C:'ce',D:'de',E:'e',F:'efe',G:'ge',H:'hache',I:'i',J:'jota',K:'ka',L:'ele',M:'eme',N:'ene',\u00D1:'e\u00F1e',O:'o',P:'pe',Q:'cu',R:'erre',S:'ese',T:'te',U:'u',V:'uve',W:'uve doble',X:'equis',Y:'i griega',Z:'zeta'};
+/* H, Ñ, W y X solo salen en los globos: su dibujo no se puede acertar de oído o la palabra es rara */
 var PICS=[
  ['A','avi\u00F3n','\u2708\uFE0F'],['A','\u00E1rbol','\uD83C\uDF33'],['B','barco','\u26F5'],['B','ballena','\uD83D\uDC33'],
  ['C','casa','\uD83C\uDFE0'],['C','caballo','\uD83D\uDC34'],['D','diente','\uD83E\uDDB7'],['D','dado','\uD83C\uDFB2'],
@@ -279,7 +280,9 @@ var PICS=[
  ['N','nube','\u2601\uFE0F'],['N','naranja','\uD83C\uDF4A'],['O','oso','\uD83D\uDC3B'],['O','ojo','\uD83D\uDC41\uFE0F'],
  ['P','perro','\uD83D\uDC36'],['P','pato','\uD83E\uDD86'],['R','rat\u00F3n','\uD83D\uDC2D'],['R','rana','\uD83D\uDC38'],
  ['S','sol','\u2600\uFE0F'],['S','serpiente','\uD83D\uDC0D'],['T','tren','\uD83D\uDE82'],['T','tortuga','\uD83D\uDC22'],
- ['U','uvas','\uD83C\uDF47'],['U','unicornio','\uD83E\uDD84'],['V','vaca','\uD83D\uDC2E'],['V','volc\u00E1n','\uD83C\uDF0B']
+ ['U','uvas','\uD83C\uDF47'],['U','unicornio','\uD83E\uDD84'],['V','vaca','\uD83D\uDC2E'],['V','volc\u00E1n','\uD83C\uDF0B'],
+ ['J','jirafa','\uD83E\uDD92'],['J','jab\u00F3n','\uD83E\uDDFC'],['K','koala','\uD83D\uDC28'],['K','kiwi','\uD83E\uDD5D'],
+ ['Q','queso','\uD83E\uDDC0'],['Y','yoy\u00F3','\uD83E\uDE80'],['Z','zapato','\uD83D\uDC5E'],['Z','zanahoria','\uD83E\uDD55']
 ];
 var ITEMS=['\uD83C\uDF4E','\uD83D\uDC36','\uD83D\uDC31','\uD83D\uDE97','\uD83C\uDF1F','\uD83D\uDC1F','\uD83E\uDD86','\uD83C\uDF4C','\uD83D\uDC38','\uD83C\uDF88','\uD83E\uDD8B','\uD83C\uDF53'];
 var COLORS=['#d6403b','#1f4fd1','#1f8a4c','#c27a0e','#7a4fd1','#0e8fa8'];
@@ -306,7 +309,7 @@ setStars(stars);
 /* ─── nombre: viene del repositorio privado, nunca del código ─── */
 function nameLetters(){
   var out=[];
-  NAME.normalize('NFD').toUpperCase().split('').forEach(function(c){if(/^[A-Z]$/.test(c)&&LN[c]&&out.indexOf(c)<0)out.push(c)});
+  NAME.normalize('NFC').toUpperCase().split('').forEach(function(c){if(c!=='\u00D1')c=c.normalize('NFD').charAt(0);if(LN[c]&&out.indexOf(c)<0)out.push(c)});
   return out.length>=3?out:[];
 }
 function setName(n){
@@ -467,15 +470,17 @@ function g1(){
 }
 
 /* ─── juego 2: ¿con qué letra empieza? ─── */
-/* la B y la V suenan igual: nunca se ofrecen juntas */
-var SAME={B:'V',V:'B'};
+/* letras que suenan igual o se confunden de oído: nunca se ofrecen juntas */
+var SAME={B:'V',V:'B',C:'KQZ',K:'CQ',Q:'CK',Z:'C',G:'J',J:'G',I:'Y',Y:'I'};
+var DRAWN=Object.keys(LN).filter(function(l){return PICS.some(function(p){return p[0]===l})});
 function letterPool(){var n=nameLetters();return PREF.letters==='name'&&n.length?n:Object.keys(LN)}
 function g2(){
-  var pool=letterPool();
+  var pool=letterPool().filter(function(l){return DRAWN.indexOf(l)>=0});if(!pool.length)pool=DRAWN;
   var p=fresh('pic',PICS.filter(function(p){return pool.indexOf(p[0])>=0})),L=p[0],word=p[1];
+  function others(a){return shuffle(a.filter(function(x){return x!==L&&(SAME[L]||'').indexOf(x)<0}))}
   stage('s2','<div class="pic">'+p[2]+'</div><div class="word" id="word">'+word+'</div><div class="opts" id="opts"></div>');
   var opts=[L];
-  shuffle(pool.filter(function(x){return x!==L&&x!==SAME[L]})).slice(0,2).forEach(function(x){opts.push(x)});
+  others(pool).concat(others(DRAWN)).forEach(function(x){if(opts.length<3&&opts.indexOf(x)<0)opts.push(x)});
   shuffle(opts).forEach(function(l){
     var b=h('button',{'class':'opt','aria-label':LN[l]},l);
     b.onclick=function(){

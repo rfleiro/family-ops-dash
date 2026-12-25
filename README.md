@@ -30,3 +30,10 @@ data, no credentials, no analytics. No script is loaded from another site: the o
 third-party library (jsPDF 2.5.1, used by `mates/`) is a local copy in
 `shared/vendor/`. Data requests go only to `api.github.com`; some pages also load
 fonts from Google Fonts. Each page's content security policy enforces these limits.
+
+## Voice recordings (`peques/voz/`)
+
+Every phrase the games say is a recording made with the synthetic voice Supertonic 3
+(Supertone Inc., OpenRAIL-M licence, which claims no rights over the generated audio).
+`node peques/data.js` lists each phrase and its file name. A phrase without a
+recording falls back to the browser's voice.

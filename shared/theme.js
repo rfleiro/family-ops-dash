@@ -34,6 +34,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.getElementById('themeBtn'); if (!b) return;
     label();
+    /* the app can change language while open */
+    new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     b.addEventListener('click', function () {
       var t = ORDER[(ORDER.indexOf(get()) + 1) % ORDER.length];
       try { localStorage.setItem(KEY, t); } catch (e) { }

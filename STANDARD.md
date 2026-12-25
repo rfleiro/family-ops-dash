@@ -12,13 +12,15 @@ points marked with (c) on a phone-sized screen.
 2. Obeys the light or dark theme chosen in any other page, not only the device's (c).
 3. Opens in Spanish: `<html lang="es">` (c). Other languages are a switch inside the
    app, and changing it also changes `lang`.
-4. Uses the shared colour names: `--paper` page, `--card` block, `--chip` recess,
+4. Is 760px wide at most (`--w`). An app whose content needs another width sets `--w`
+   and says why next to it.
+5. Uses the shared colour names: `--paper` page, `--card` block, `--chip` recess,
    `--line` border, `--ink` text, `--muted` secondary text, `--blue` action and
    selection, `--ok` / `--bad` right and wrong. `--faint` is for decoration, not text.
-5. Text is at least 12px with a contrast of 4.5:1 (3:1 from 24px, or 19px bold) (c).
-6. Is flat: 1px borders, corners of 10px (blocks) or 6px (controls), no shadows or
+6. Text is at least 12px with a contrast of 4.5:1 (3:1 from 24px, or 19px bold) (c).
+7. Is flat: 1px borders, corners of 10px (blocks) or 6px (controls), no shadows or
    gradients.
-7. Has no emoji in the interface (c); icons are inline SVG in the text's colour.
+8. Has no emoji in the interface (c); icons are inline SVG in the text's colour.
    Exception: pictures that are the exercise itself, as in the games for
    children who can't read yet. Those carry the class `pic-ok`.
 

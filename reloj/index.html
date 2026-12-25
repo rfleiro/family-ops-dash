@@ -11,53 +11,28 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Aprende la hora</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23fbfaf4'/><circle cx='50' cy='50' r='30' fill='none' stroke='%231f4fd1' stroke-width='8'/><path d='M50 30v22l14 8' stroke='%23d6403b' stroke-width='8' stroke-linecap='round' fill='none'/></svg>">
-<script>(function(){try{var t=localStorage.getItem('dash:theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);}catch(e){}})()</script>
+<script src="../shared/theme.js?v=20261225-2003"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-<style>:root{
-  --paper:#F7F6F3;--card:#FFFFFF;--chip:#F0EEE9;--line:#E2DED6;--line-s:#C8C3BA;
-  --ink:#1A1916;--muted:#6B6760;--faint:#9B9690;
-  --blue:#2563EB;--blue-soft:#EFF4FF;--blue-line:#BFCFFF;
-  --red:#DC2626;--ok:#16A34A;--bad:#DC2626;--warn:#D97706;
-  --chip-on:#1A1916;--chip-on-ink:#F7F6F3;--on-accent:#FFFFFF;--btn-ink:#FFFFFF;--shadow:none;
-  --r:10px;--rs:6px;--w:760px;
-  --txt:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-  --num:"Barlow Condensed","Arial Narrow",-apple-system,system-ui,sans-serif;
-  --gold:#D97706;--lcd-bg:var(--chip);--lcd-ink:var(--ink);--hour:var(--red);--minute:var(--blue);--face:var(--card);--rim:var(--ink);--tick:var(--ink);
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#141412;--card:#1E1D1A;--chip:#252320;--line:#2E2C28;--line-s:#3E3B36;--ink:#F0EDE8;--muted:#A09C94;--faint:#6B6760;--blue:#4F83F7;--blue-soft:#0F1E3D;--blue-line:#1E3A7A;--red:#F87171;--ok:#4ADE80;--bad:#F87171;--warn:#FCD34D;--chip-on:#F0EDE8;--chip-on-ink:#141412;--on-accent:#0B1220;--btn-ink:#0B1220;--gold:#FCD34D;}}
-:root[data-theme="dark"]{--paper:#141412;--card:#1E1D1A;--chip:#252320;--line:#2E2C28;--line-s:#3E3B36;--ink:#F0EDE8;--muted:#A09C94;--faint:#6B6760;--blue:#4F83F7;--blue-soft:#0F1E3D;--blue-line:#1E3A7A;--red:#F87171;--ok:#4ADE80;--bad:#F87171;--warn:#FCD34D;--chip-on:#F0EDE8;--chip-on-ink:#141412;--on-accent:#0B1220;--btn-ink:#0B1220;--gold:#FCD34D;}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0}
-html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);scroll-padding-top:env(safe-area-inset-top,0px)}
-body{
-  background-color:var(--paper);
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:28px 28px;color:var(--ink);font:16px/1.45 var(--txt);min-height:100vh;
-}
-.app{max-width:760px;margin:0 auto;padding:14px 16px 40px 44px;position:relative;min-height:100vh}
-.app::before{content:"";position:absolute;left:26px;top:0;bottom:0;width:2px;background:var(--red);opacity:.55}
-@media (max-width:520px){.app{padding-left:36px;padding-right:12px}.app::before{left:20px}}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.back{color:var(--muted);text-decoration:none;font-size:14px;padding:4px 8px;margin-left:-8px;border-radius:8px}
-.back:hover{background:var(--chip);color:var(--ink)}
-h1{font:700 clamp(22px,5vw,30px)/1.1 var(--num);letter-spacing:-.01em;margin:0;flex:1 1 auto}
-h2{font:700 16px/1.2 var(--num);margin:0 0 10px}
-.theme{border:1px solid var(--line);background:var(--card);color:var(--ink);width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
-.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 11px;font:600 13px var(--txt);display:inline-flex;gap:5px;align-items:center}
-.sync{min-height:16px;margin:-4px 0 8px}
-.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
-.tab{border:1px solid var(--line);background:var(--chip);padding:7px 14px;border-radius:999px;font-weight:600;font-size:14px}
-.tab[aria-selected="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
-.levels{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
-.levels[hidden]{display:none}
-.levels small{color:var(--muted);font-size:13px;margin-right:2px}
-.chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:4px 12px;font-weight:600;font-size:13px}
-.chip[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+<link rel="stylesheet" href="../shared/style.css?v=20261225-2003">
+<style>
+:root{--hour:var(--red);--minute:var(--blue);--face:var(--card);--rim:var(--ink);--tick:var(--ink)}
+.stars{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;font:600 13px var(--txt)}
+.ic{display:inline-block;vertical-align:-2px;color:var(--gold)}
+.ic.plain{color:inherit}
+
+/* level and settings */
+.set{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;color:var(--muted)}
+#prefs{margin-top:14px}
+.lv-now{display:none;color:var(--ink);font-weight:500}
+.check{display:inline-flex;gap:8px;align-items:center;min-height:40px;font-weight:500;font-size:14px;color:var(--ink)}
+.check input{width:20px;height:20px;accent-color:var(--blue)}
+.mid{justify-content:center;margin-top:12px}
+.note{text-align:center;margin:12px 0 0}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+
+/* clock */
 .clock-wrap{width:min(78vw,330px);margin:8px auto}
 svg.clock{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
 svg.clock text{font-family:var(--num)}
@@ -66,188 +41,96 @@ svg.clock.live:active{cursor:grabbing}
 .mlabel{display:none}
 body.help .mlabel{display:inline}
 .mini .mlabel,.mfront .mlabel{display:none!important}
-.lcd{width:max-content;max-width:100%;margin:6px auto;background:var(--lcd-bg);color:var(--lcd-ink);border-radius:14px;padding:2px 22px;font:700 clamp(2.2rem,11vw,3.2rem)/1.25 var(--num);letter-spacing:.06em;font-variant-numeric:tabular-nums;text-align:center}
-.phrase{text-align:center;font:700 1.15rem var(--num);color:var(--blue);min-height:1.7em}
-.ask{text-align:center;color:var(--muted);font-weight:600;font-size:14px}
-.period{display:table;margin:6px auto 0;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 14px;font-weight:600;font-size:14px}
-.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:14px}
+.lcd{width:max-content;max-width:100%;margin:6px auto;background:var(--chip);border:1px solid var(--line);border-radius:var(--r);padding:2px 22px;font:600 clamp(2.4rem,11vw,3.4rem)/1.2 var(--num);letter-spacing:.04em;font-variant-numeric:tabular-nums;text-align:center}
+.phrase{text-align:center;font:600 1.15rem var(--num);color:var(--blue);min-height:1.7em}
+.ask{text-align:center;color:var(--muted);font-weight:500;font-size:14px;margin-top:6px}
+.period{display:table;margin:6px auto 0;background:var(--chip);border:1px solid var(--line);border-radius:var(--rs);padding:2px 14px;font:500 14px/1.6 var(--txt)}
+.period.said{text-align:center;background:none;border-color:transparent;padding:2px 0;color:var(--blue);font:600 1.15rem/1.217 var(--num)}
+.legend{display:flex;gap:4px 16px;justify-content:center;flex-wrap:wrap;font-size:14px}
 .dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:5px}
-.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:12px}
-.btn{border:1px solid var(--blue);background:var(--blue);color:var(--btn-ink);padding:10px 16px;border-radius:12px;font-weight:700}
-.btn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
-.btn.alt[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
-.btn.sm{padding:6px 12px;font-size:14px}
-.btn:active{transform:translateY(1px)}
-.check{display:inline-flex;gap:8px;align-items:center;font-weight:500;font-size:14px}
-.check input{width:18px;height:18px;accent-color:var(--blue)}
-.hint{color:var(--muted);text-align:center;margin:12px 0 0;font-size:13px}
-.stat{display:flex;justify-content:space-between;font-weight:600;color:var(--muted);margin-bottom:6px;font-size:14px}
-.progress{height:10px;background:var(--chip);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+
+/* games */
+.stat{display:flex;justify-content:space-between;font-weight:600;color:var(--muted);margin-bottom:6px;font-size:13px}
+.progress{height:6px;background:var(--chip);border:1px solid var(--line);border-radius:3px;overflow:hidden}
 .progress>i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.opt{font:700 1.6rem var(--num);padding:12px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-variant-numeric:tabular-nums}
-.opt.ok{background:var(--ok);border-color:var(--ok);color:var(--btn-ink)}
-.opt.bad{background:var(--bad);border-color:var(--bad);color:var(--btn-ink)}
-.msg{min-height:1.6em;text-align:center;font-weight:600;margin-top:10px}
-.minis{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-@media(min-width:560px){.minis{grid-template-columns:repeat(4,1fr)}}
-.mini{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
-.mini svg{width:100%;max-width:130px;height:auto}
-.mini b{font:700 1.15rem var(--num);font-variant-numeric:tabular-nums}
-.mini span{font-size:13px;color:var(--muted)}
-.rules{margin:0;padding-left:1.2em}
-.rules li{margin:6px 0}
-.periods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.per{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;background:var(--chip)}
-.per b{display:block}
-.per span{font-size:12.5px;color:var(--muted)}
-.conv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;font-variant-numeric:tabular-nums}
-@media(min-width:520px){.conv{grid-template-columns:repeat(4,1fr)}}
-.conv div{border:1px solid var(--line);border-radius:10px;padding:4px 6px;text-align:center;background:var(--card);font-size:14px}
-.conv div b{color:var(--blue)}
-.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
-@media(min-width:520px){.mem{grid-template-columns:repeat(4,1fr)}}
-.mcard{aspect-ratio:1;perspective:700px;border:0;background:none;padding:0}
-.mcard .in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s}
-.mcard.flip .in{transform:rotateY(180deg)}
-.mback,.mfront{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line)}
-.mback{background:var(--blue);color:var(--btn-ink);font:700 2rem var(--num)}
-.mfront{transform:rotateY(180deg);background:var(--card);font:700 1.3rem var(--num);font-variant-numeric:tabular-nums;flex-direction:column}
-.mfront svg{width:86%;height:auto}
-.mfront small{font-size:1.05rem;line-height:1}
-.mcard.done .mfront{border-color:var(--ok);border-width:3px}
-.result{text-align:center;padding:8px 0}
-.result[hidden]{display:none}
-.result .big{font-size:3.4rem;line-height:1}
-.sum{margin:4px 0;font-weight:500}
-.conf{position:fixed;font-size:1.7rem;pointer-events:none;z-index:60;animation:fall 1.3s ease-out forwards}
-@keyframes fall{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),68vh) rotate(var(--r));opacity:0}}
-@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
-
-/* ═══ restyle: rfl-ops-dash language (flat neutrals, Barlow, 1px borders, no paper/shadows) ═══ */
-html{padding-top:0;-webkit-text-size-adjust:100%}
-body{background:var(--paper);background-image:none;color:var(--ink);font:15px/1.5 var(--txt)}
-.app{max-width:var(--w);margin:0 auto;padding:14px 16px calc(40px + env(safe-area-inset-bottom,0px));min-height:0}
-.app::before{display:none}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-header.hdr{position:sticky;top:0;z-index:10;display:block;margin:0;padding:env(safe-area-inset-top,0px) 0 0;background:var(--paper);border-bottom:1px solid var(--line)}
-.hdr-in{max-width:var(--w);margin:0 auto;display:flex;align-items:center;gap:8px;padding:0 16px;height:52px}
-.hdr .back{display:inline-flex;align-items:center;margin:0;padding:4px 8px;font-size:13px;color:var(--faint);text-decoration:none;border:1px solid var(--line);border-radius:var(--rs);flex-shrink:0;white-space:nowrap}
-.hdr .back:hover{color:var(--ink);background:var(--chip)}
-@media(max-width:480px){.hdr .back .bt{display:none}}
-.hdr h1{flex:1;min-width:0;margin:0;font:600 20px/1.2 var(--num);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hdr .theme{width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:var(--rs);background:none;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
-.hdr .theme:hover{background:var(--chip);color:var(--ink)}
-.who-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:var(--rs);padding:2px 10px 2px 3px;cursor:pointer;font:600 13px var(--txt);color:var(--ink);flex-shrink:0}
-.who-chip:hover{background:var(--chip)}
-.av{border-radius:6px;font:600 15px var(--num)}
-.who-chip .av{width:24px;height:24px;font-size:13px}
-.sync{font-size:12px;color:var(--faint);margin:-4px 0 10px;min-height:16px}
-.sync.err{color:var(--bad)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;box-shadow:none}
-.card h2{font:600 14px/1.3 var(--txt);margin:0 0 10px;color:var(--ink)}
-.hint{color:var(--muted);font-size:13px}
-.label{font-size:13px;color:var(--muted)}
-.tabs{display:flex;flex-wrap:nowrap;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;gap:2px;margin:0 0 14px;padding:3px;background:var(--chip);border:1px solid var(--line);border-radius:var(--rs)}
-.tabs::-webkit-scrollbar{display:none}
-.tab{padding:5px 12px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--muted);font:500 13px var(--txt);white-space:nowrap;cursor:pointer}
-.tab:hover:not([aria-selected="true"]){color:var(--ink)}
-.tab[aria-selected="true"]{background:var(--card);color:var(--ink);border-color:var(--line)}
-.seg{display:inline-flex;padding:3px;gap:2px;border:1px solid var(--line);border-radius:var(--rs);overflow:visible;background:var(--chip)}
-.seg button{padding:5px 12px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--muted);font:500 13px var(--txt)}
-.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);border-color:var(--line)}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:var(--rs);font:500 14px var(--txt);cursor:pointer;transition:background .12s}
-.btn:hover{background:var(--chip)}
-.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
-.btn.primary:hover{background:var(--blue);opacity:.92}
-.btn.ghost{background:transparent}
-.btn.ghost:hover{background:var(--chip)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.field{font-size:13px;color:var(--muted)}
-.field input,.row input[type=text]{border:1px solid var(--line);border-radius:var(--rs);padding:9px 11px;background:var(--paper);color:var(--ink);font:500 16px var(--txt)}
-.field input:focus,.row input[type=text]:focus{outline:none;border-color:var(--blue)}
-.cerr{font-size:13px;color:var(--bad)}
-.prof{border:1px solid var(--line);border-radius:var(--r);background:var(--card);font:600 17px var(--num)}
-.prof:hover{border-color:var(--line-s)}
-.prof .x{font:500 12px var(--txt)}
-.foot button{color:var(--faint)}
-.foot button:hover{color:var(--blue)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-.hdr-in{gap:6px}
-.pill{border:1px solid var(--line);background:var(--card);border-radius:var(--rs);padding:3px 10px;font:600 13px var(--txt);gap:6px;flex-shrink:0}
-.pill svg{color:var(--gold)}
-.levels small{font-size:13px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:var(--rs);padding:4px 11px;font:500 13px var(--txt)}
-.chip:hover{border-color:var(--line-s)}
-.chip[aria-pressed="true"]{background:var(--blue-soft);color:var(--blue);border-color:var(--blue-line)}
-.lcd{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:2px 22px;font:600 clamp(2.4rem,11vw,3.4rem)/1.2 var(--num);letter-spacing:.04em}
-.phrase{font:600 1.15rem var(--num)}
-.period{border-radius:var(--rs);background:var(--chip);font:500 14px var(--txt)}
-.btn{border:1px solid var(--blue);background:var(--blue);color:var(--on-accent);padding:8px 14px;border-radius:var(--rs);font:500 14px var(--txt)}
-.btn:hover{background:var(--blue);opacity:.92}
-.btn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
-.btn.alt:hover{background:var(--chip);opacity:1}
-.btn.alt[aria-pressed="true"]{background:var(--blue-soft);color:var(--blue);border-color:var(--blue-line)}
-.btn.sm{padding:5px 11px;font-size:13px}
-.progress{height:6px;border-radius:3px}
-.stat{font-size:13px}
-.opt{border:1px solid var(--line);border-radius:var(--r);font:600 1.5rem var(--num);padding:12px 8px}
+.opt{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:12px 8px;font:600 1.5rem/1.2 var(--num);font-variant-numeric:tabular-nums}
 .opt:hover{border-color:var(--line-s)}
 .opt.ok{background:var(--ok);border-color:var(--ok);color:var(--on-accent)}
 .opt.bad{background:var(--bad);border-color:var(--bad);color:var(--on-accent)}
-.mini b{font:600 1.1rem var(--num)}
-.per,.conv div{border-radius:var(--rs)}
-.per b{font-weight:600}
-.mback,.mfront{border-radius:var(--r);border:1px solid var(--line)}
+.opt svg{margin-left:8px;vertical-align:-1px}
+.msg{min-height:1.6em;text-align:center;font-weight:600;margin-top:10px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.mcard{aspect-ratio:1;perspective:700px;border:0;background:none;padding:0}
+.mcard .in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s}
+.mcard.flip .in{transform:rotateY(180deg)}
+.mback,.mfront{position:absolute;inset:0;border-radius:var(--r);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
 .mback{background:var(--blue);border-color:var(--blue);color:var(--on-accent);font:600 1.8rem var(--num)}
-.mfront{font:600 1.3rem var(--num)}
+.mfront{transform:rotateY(180deg);background:var(--card);font:600 1.3rem var(--num);font-variant-numeric:tabular-nums}
+.mfront svg{width:86%;height:auto}
 .mcard.done .mfront{border-color:var(--ok);border-width:2px}
+.result{text-align:center;padding:8px 0}
 .result h2{font:600 24px var(--num);margin:6px 0}
+.sum{margin:4px 0;font-weight:500}
+.conf{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:60;animation:fall 1.3s ease-out forwards}
+@keyframes fall{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),68vh) rotate(var(--turn));opacity:0}}
 
+/* "Aprende" cards */
+.minis{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.mini{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mini svg{width:100%;max-width:130px;height:auto}
+.mini b{font:600 1.1rem var(--num);font-variant-numeric:tabular-nums}
+.mini span{font-size:13px;color:var(--muted)}
+.rules{margin:0;padding-left:1.2em}
+.rules li{margin:6px 0}
+.periods{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.per{border:1px solid var(--line);border-radius:var(--rs);padding:10px 6px;text-align:center;background:var(--chip)}
+.per b{display:block;font-weight:600}
+.per span{font-size:12.5px;color:var(--muted)}
+.conv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;font-variant-numeric:tabular-nums}
+.conv div{border:1px solid var(--line);border-radius:var(--rs);padding:4px 6px;text-align:center;font-size:14px}
+.conv div b{color:var(--blue)}
+
+@media(min-width:521px){.minis,.mem,.conv{grid-template-columns:repeat(4,1fr)}}
 /* phones: keep the clock and the answers on one screen */
 @media(max-width:520px){
-  #levels{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
-  #levels::-webkit-scrollbar{display:none}
-  #levels .chip{flex-shrink:0}
-  .tabs{margin-bottom:10px}
-  .clock-wrap{width:min(78vw,34vh);width:min(78vw,34svh);min-width:180px}
+  .lv-name{display:none}
+  .lv-now{display:inline}
+  .ask{display:none}
+  .row{gap:8px}
+  #tabs,.set{margin-bottom:8px}
+  .clock-wrap{width:min(78vw,30vh);width:min(78vw,30svh);min-width:170px}
 }
-
-html .fam-card{border-radius:var(--r);padding:18px}
-html .fam-card h2{font:600 18px var(--num)}
-html .fam-card input{border-radius:var(--rs);font:500 16px var(--txt)}
-html .fam-btn{font:500 14px var(--txt);background:var(--card);border-radius:var(--rs);padding:8px 14px}
-html .fam-btn.p{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
-html .fam-btn.g{background:transparent}
-html .fam-prof{font:600 17px var(--num);border:1px solid var(--line);border-radius:var(--r)}
-html .fam-av{border-radius:6px;font-weight:600}
-html .fam-chip{border-radius:var(--rs);padding:2px 10px 2px 3px;font:600 13px var(--txt)}
 </style>
 </head>
 <body>
 <header class="hdr"><div class="hdr-in">
-    <a class="back" href="../">‹<span class="bt"> dashboards</span></a>
-    <h1>Aprende la hora</h1>
+    <a class="back" href="../" aria-label="Inicio">‹<span class="bt">&nbsp;Inicio</span></a>
+    <h1>Reloj</h1>
     <span id="slot"></span>
-    <span class="pill" title="Estrellas"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 1.6l1.9 4.1 4.4.5-3.3 3 .9 4.4L8 11.4l-3.9 2.2.9-4.4-3.3-3 4.4-.5L8 1.6z" fill="currentColor"/></svg><b id="stars">0</b></span>
+    <span class="stars" id="starBox" title="Estrellas"><span id="starIc"></span><b id="stars">0</b></span>
     <button class="theme" id="snd" type="button"></button>
-    <button class="theme" id="themeBtn" type="button" aria-label="Cambiar tema" title="Tema">◐</button>
+    <button class="theme" id="themeBtn" type="button" aria-label="Tema"></button>
   </div></header>
 <div class="app">
   <div class="sync" id="sync"></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Juegos"></nav>
-  <div class="levels" id="levels"></div>
+  <div class="set" id="levels"></div>
   <main id="view"></main>
-  <div class="levels" id="prefs"></div>
+  <div class="set" id="prefs"></div>
 </div>
-<script src="../shared/profiles.js"></script>
+<script src="../shared/profiles.js?v=20261225-2003"></script>
 <script>
 (function(){
 "use strict";
 var W=["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
-var LV=["","1 En punto","2 Y media","3 Cuartos","4 De 5 en 5","5 Todos"];
+var LV=["","En punto","Y media","Cuartos","De 5 en 5","Todos"];
 var MODES=[["learn","Aprende"],["quiz","¿Qué hora es?"],["set","Pon la hora"],["mem","Memoria"],["timed","Contrarreloj"]];
+function icon(d,plain,sz){return '<svg class="ic'+(plain?' plain':'')+'" width="'+(sz||14)+'" height="'+(sz||14)+'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="'+(sz?2.4:1.4)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
+var STAR=icon('<path d="M8 1.6l1.9 4.1 4.4.5-3.3 3 .9 4.4L8 11.4l-3.9 2.2.9-4.4-3.3-3 4.4-.5L8 1.6z" fill="currentColor"/>'),
+    TIMER=icon('<circle cx="8" cy="9" r="5.3"/><path d="M8 6v3l2 1.3M6.3 1.5h3.4"/>',true),
+    YES=icon('<path d="M2.5 8.5l3.5 3.5 7.5-8"/>',true,16),
+    NO=icon('<path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>',true,16);
 var SVG_SND='<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 6v4h3l4 3V3L5 6H2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M11.5 5.5a3.5 3.5 0 010 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',SVG_MUTE='<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 6v4h3l4 3V3L5 6H2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M11.5 6l3 4M14.5 6l-3 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
 
 function norm(d){
@@ -286,19 +169,19 @@ function fmt(t){
 function period(t){
   var d=((t%1440)+1440)%1440;
   if(S.lang==="en"){
-    if(d===720)return {icon:"",label:"Noon",suf:""};
-    if(d===0)return {icon:"",label:"Midnight",suf:""};
-    if(d>=60&&d<720)return {icon:"",label:"In the morning",suf:" in the morning"};
-    if(d>720&&d<1080)return {icon:"",label:"In the afternoon",suf:" in the afternoon"};
-    if(d>=1080&&d<1260)return {icon:"",label:"In the evening",suf:" in the evening"};
-    return {icon:"",label:"At night",suf:" at night"};
+    if(d===720)return {label:"Noon",suf:""};
+    if(d===0)return {label:"Midnight",suf:""};
+    if(d>=60&&d<720)return {label:"In the morning",suf:" in the morning"};
+    if(d>720&&d<1080)return {label:"In the afternoon",suf:" in the afternoon"};
+    if(d>=1080&&d<1260)return {label:"In the evening",suf:" in the evening"};
+    return {label:"At night",suf:" at night"};
   }
-  if(d===720)return {icon:"",label:"Mediodía",suf:" del mediodía"};
-  if(d===0)return {icon:"",label:"Medianoche",suf:" de la noche"};
-  if(d<360)return {icon:"",label:"De madrugada",suf:" de la madrugada"};
-  if(d<720)return {icon:"",label:"Por la mañana",suf:" de la mañana"};
-  if(d>720&&d<1200)return {icon:"",label:"Por la tarde",suf:" de la tarde"};
-  return {icon:"",label:"Por la noche",suf:" de la noche"};
+  if(d===720)return {label:"Mediodía",suf:" del mediodía"};
+  if(d===0)return {label:"Medianoche",suf:" de la noche"};
+  if(d<360)return {label:"De madrugada",suf:" de la madrugada"};
+  if(d<720)return {label:"Por la mañana",suf:" de la mañana"};
+  if(d>720&&d<1200)return {label:"Por la tarde",suf:" de la tarde"};
+  return {label:"Por la noche",suf:" de la noche"};
 }
 function hourPhrase(n){return n===1?"la una":"las "+W[n]}
 function minWord(m){
@@ -393,13 +276,13 @@ function speak(text){
 }
 function confetti(){
   try{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}
-  var em=["⭐","🎉","✨","🌟","🎈"];
+  var col=["var(--gold)","var(--blue)","var(--ok)","var(--red)"];
   for(var i=0;i<22;i++){
     var s=document.createElement("span");
-    s.className="conf"; s.textContent=pick(em);
+    s.className="conf"; s.style.background=pick(col);
     s.style.left=(8+Math.random()*84)+"vw"; s.style.top=(8+Math.random()*25)+"vh";
     s.style.setProperty("--dx",(Math.random()*200-100)+"px");
-    s.style.setProperty("--r",(Math.random()*720-360)+"deg");
+    s.style.setProperty("--turn",(Math.random()*720-360)+"deg");
     document.body.appendChild(s);
     (function(n){setTimeout(function(){n.remove()},1400)})(s);
   }
@@ -491,10 +374,10 @@ function liveClock(host,o){
 
 /* ---------- Idioma ---------- */
 var EN={
-"Aprende la hora":"Learn to tell the time","Estrellas":"Stars","Cambiar tema":"Change theme","Tema":"Theme","Juegos":"Games",
+"Aprende la hora":"Learn to tell the time","Estrellas":"Stars","Juegos":"Games",
 "Activar sonido":"Turn sound on","Silenciar":"Mute",
 "Aprende":"Learn","¿Qué hora es?":"What time is it?","Pon la hora":"Set the time","Memoria":"Memory","Contrarreloj":"Against the clock",
-"1 En punto":"1 O’clock","2 Y media":"2 Half past","3 Cuartos":"3 Quarters","4 De 5 en 5":"4 Every 5 min","5 Todos":"5 Any minute",
+"Cuartos":"Quarters","De 5 en 5":"Every 5 min","Todos":"Any minute","Inicio":"Home",
 "Nivel":"Level","Ver minutos":"Show minutes","Reloj":"Clock","Idioma":"Language",
 "Aguja corta":"Short hand","Aguja larga":"Long hand","horas":"hours","minutos":"minutes",
 "Antes del mediodía":"Before noon","Después del mediodía":"After noon",
@@ -505,15 +388,15 @@ var EN={
 "¡Correcto!":"Correct!","¡Muy bien!":"Very good!","¡Eso es!":"That’s it!","¡Genial!":"Great!",
 "¡Casi! Mira la solución.":"Almost! Look at the answer.",
 "¡A seguir practicando!":"Keep practising!","¡Vas bien!":"You’re doing well!","¡Increíble!":"Amazing!",
-"{a} correctas en 60 segundos":"{a} correct in 60 seconds","{a} de {b} bien":"{a} of {b} right","Has ganado {a} ⭐":"You earned {a} ⭐",
-"Récord en el nivel {a}:":"Best at level {a}:","¡Nuevo récord!":"New record!","Jugar otra vez":"Play again","Subir al nivel {a}":"Go up to level {a}",
+"{a} correctas en 60 segundos":"{a} correct in 60 seconds","{a} de {b} bien":"{a} of {b} right","Has ganado {a} {s}":"You earned {a} {s}",
+"Récord en el nivel {a}:":"Best at level {a}:","¡Nuevo récord!":"New record!","Otra vez":"Again","Subir al nivel {a}":"Go up to level {a}",
 "Pon esta hora en el reloj":"Put this time on the clock","− 1 hora":"− 1 hour","+ 1 hora":"+ 1 hour","Comprobar":"Check",
 "Reto {a} de {b}":"Task {a} of {b}","¡Perfecto!":"Perfect!","¡Bien! Lo has conseguido.":"Well done! You got it.",
 "Así se pone: {a}.":"Like this: {a}.","La hora está bien, pero revisa los minutos (aguja azul).":"The hour is right, but check the minutes (blue hand).",
 "Ahora marca {a}. ¡Inténtalo otra vez!":"It shows {a}. Try again!","Ver resultado →":"See result →","Siguiente →":"Next →",
-"{a} de {b} a la primera. Has ganado {a} ⭐":"{a} of {b} on the first try. You earned {a} ⭐",
+"{a} de {b} a la primera. Has ganado {a} {s}":"{a} of {b} on the first try. You earned {a} {s}",
 "Intentos: {a}":"Tries: {a}","Parejas: {a} de 6":"Pairs: {a} of 6","Une cada reloj con su hora.":"Match each clock with its time.","Carta":"Card",
-"¡Todas las parejas!":"All the pairs!","{a} intentos. Has ganado {b} ⭐":"{a} tries. You earned {b} ⭐",
+"¡Todas las parejas!":"All the pairs!","{a} intentos. Has ganado {b} {s}":"{a} tries. You earned {b} {s}",
 "Mejor marca en el nivel {a}:":"Best at level {a}:","¡Nueva!":"New!"
 };
 function T(k,v){
@@ -543,9 +426,10 @@ var DAYTXT={
 function applyLang(){
   document.documentElement.lang=S.lang;
   document.title=T("Aprende la hora");
-  var h=$("h1"); if(h)h.textContent=T("Aprende la hora");
-  var p=$(".pill"); if(p)p.title=T("Estrellas");
-  $("#themeBtn").setAttribute("aria-label",T("Cambiar tema"));
+  $("h1").textContent=T("Reloj");
+  $(".back").setAttribute("aria-label",T("Inicio"));
+  $(".back .bt").textContent="\u00a0"+T("Inicio");
+  $("#starBox").title=T("Estrellas");
   $("#tabs").setAttribute("aria-label",T("Juegos"));
   sndLabel();
   if(window.FamProfiles&&window.FamProfiles.relang)window.FamProfiles.relang();
@@ -558,22 +442,21 @@ function renderTabs(){
     return '<button class="tab" role="tab" type="button" data-m="'+m[0]+'" aria-selected="'+(m[0]===mode)+'">'+T(m[1])+'</button>';
   }).join("");
 }
+function seg(key,opts,cur,label){
+  return '<span class="seg" role="group" aria-label="'+label+'">'+opts.map(function(o){
+    return '<button type="button" data-'+key+'="'+o[0]+'" aria-pressed="'+(o[0]===cur)+'"'+(o[2]?' title="'+o[2]+'" aria-label="'+(key==="l"?o[0]+" ":"")+o[2]+'"':'')+'>'+o[1]+'</button>';
+  }).join("")+'</span>';
+}
 function renderLevels(){
   var inLearn=(mode==="learn");
   $("#levels").hidden=inLearn;
-  $("#levels").innerHTML='<small>'+T("Nivel")+'</small>'+[1,2,3,4,5].map(function(i){
-      return '<button class="chip" type="button" data-l="'+i+'" aria-pressed="'+(S.level===i)+'">'+T(LV[i])+'</button>';
-    }).join("");
+  $("#levels").innerHTML=T("Nivel")+seg("l",[1,2,3,4,5].map(function(i){
+      return [i,i+'<span class="lv-name"> '+T(LV[i])+'</span>',T(LV[i])];
+    }),S.level,T("Nivel"))+'<span class="lv-now">'+T(LV[S.level])+'</span>';
   $("#prefs").innerHTML=
-    (inLearn?'':'<button class="chip" type="button" id="help" aria-pressed="'+(!!S.help)+'">'+T("Ver minutos")+'</button>')+
-    '<small>'+T("Reloj")+'</small>'+
-    '<button class="chip" type="button" data-f="12" aria-pressed="'+(S.fmt==="12")+'">12 h</button>'+
-    '<button class="chip" type="button" data-f="24" aria-pressed="'+(S.fmt==="24")+'">24 h</button>'+
-    '<small>'+T("Idioma")+'</small>'+
-    '<button class="chip" type="button" data-g="es" aria-pressed="'+(S.lang==="es")+'">ES</button>'+
-    '<button class="chip" type="button" data-g="en" aria-pressed="'+(S.lang==="en")+'">EN</button>';
-  var row=$("#levels"), on=$('[aria-pressed="true"]',row);
-  if(on)row.scrollLeft=on.offsetLeft-row.offsetLeft-40;
+    T("Reloj")+seg("f",[["12","12 h"],["24","24 h"]],S.fmt,T("Reloj"))+
+    T("Idioma")+seg("g",[["es","ES","Español"],["en","EN","English"]],S.lang,T("Idioma"))+
+    (inLearn?'':'<label class="check"><input type="checkbox" id="help"'+(S.help?' checked':'')+'> '+T("Ver minutos")+'</label>');
 }
 function applyHelp(){document.body.classList.toggle("help",!!S.help)}
 function go(m){
@@ -586,15 +469,17 @@ $("#tabs").addEventListener("click",function(e){
   var b=e.target.closest(".tab"); if(!b)return;
   go(b.dataset.m); window.scrollTo(0,0);
 });
-function onChip(e){
-  var c=e.target.closest(".chip"); if(!c)return;
+function onPick(e){
+  var c=e.target.closest(".seg button"); if(!c)return;
   if(c.dataset.g){S.lang=c.dataset.g;save();applyLang();go(mode);return}
   if(c.dataset.f){S.fmt=c.dataset.f;save();renderLevels();go(mode);return}
-  if(c.id==="help"){S.help=!S.help;save();applyHelp();renderLevels();return}
   S.level=Number(c.dataset.l); save(); renderLevels(); go(mode);
 }
-$("#levels").addEventListener("click",onChip);
-$("#prefs").addEventListener("click",onChip);
+$("#levels").addEventListener("click",onPick);
+$("#prefs").addEventListener("click",onPick);
+$("#prefs").addEventListener("change",function(e){
+  if(e.target.id==="help"){S.help=e.target.checked;save();applyHelp()}
+});
 $("#snd").addEventListener("click",function(){
   MUTE=!MUTE; try{localStorage.setItem("reloj:mute",MUTE?"1":"0")}catch(e){} sndLabel(); if(!MUTE)beep([660]);
 });
@@ -619,24 +504,24 @@ function learn(){
     '<div class="lcd" id="dig"></div>'+
     '<div class="phrase" id="phr" aria-live="polite"></div>'+
     '<div class="period" id="per"></div>'+
-    '<div class="row"><button class="btn alt sm" type="button" id="am" aria-pressed="false">'+T("Antes del mediodía")+'</button><button class="btn alt sm" type="button" id="pm" aria-pressed="true">'+T("Después del mediodía")+'</button></div>'+
-    '<div class="row">'+
-      '<button class="btn alt" type="button" data-m="0">'+T("En punto")+'</button>'+
-      '<button class="btn alt" type="button" data-m="15">'+T("Y cuarto")+'</button>'+
-      '<button class="btn alt" type="button" data-m="30">'+T("Y media")+'</button>'+
-      '<button class="btn alt" type="button" data-m="45">'+T("Menos cuarto")+'</button>'+
+    '<div class="row mid"><span class="seg"><button type="button" id="am" aria-pressed="false">'+T("Antes del mediodía")+'</button><button type="button" id="pm" aria-pressed="true">'+T("Después del mediodía")+'</button></span></div>'+
+    '<div class="row mid">'+
+      '<button class="btn" type="button" data-m="0">'+T("En punto")+'</button>'+
+      '<button class="btn" type="button" data-m="15">'+T("Y cuarto")+'</button>'+
+      '<button class="btn" type="button" data-m="30">'+T("Y media")+'</button>'+
+      '<button class="btn" type="button" data-m="45">'+T("Menos cuarto")+'</button>'+
     '</div>'+
-    '<div class="row">'+
-      '<button class="btn" type="button" id="sp">'+T("Escuchar")+'</button>'+
+    '<div class="row mid">'+
+      '<button class="btn primary" type="button" id="sp">'+T("Escuchar")+'</button>'+
       '<label class="check"><input type="checkbox" id="mins"> '+T("Ver minutos")+'</label>'+
     '</div>'+
-    '<p class="hint">'+T("Arrastra la aguja azul para los minutos y la roja para las horas.")+'</p>'+
+    '<p class="hint note">'+T("Arrastra la aguja azul para los minutos y la roja para las horas.")+'</p>'+
   '</div>'+
   '<div class="card"><h2>'+T("Los cuartos, con las 3")+'</h2><div class="minis">'+minis+'</div></div>'+
   '<div class="card"><h2>'+T("Cómo se lee")+'</h2><ul class="rules">'+RULES[L].join("")+'</ul></div>'+
   '<div class="card"><h2>'+T("El día tiene 24 horas")+'</h2>'+
-    '<div class="periods" style="grid-template-columns:repeat(auto-fit,minmax(105px,1fr))">'+per+'</div>'+
-    '<p class="hint" style="text-align:left">'+DAYTXT[L]+'</p>'+
+    '<div class="periods">'+per+'</div>'+
+    '<p class="hint">'+DAYTXT[L]+'</p>'+
     '<div class="conv">'+conv+'</div>'+
   '</div>';
   var host=$("#host"), api, half=1;
@@ -672,15 +557,14 @@ function quiz(timed){
     '<div class="stat"><span id="s1"></span><span id="s2"></span></div>'+
     '<div class="progress"><i id="pg"></i></div>'+
     '<div class="clock-wrap" id="host"></div>'+
-    '<div class="period" id="per"></div>'+
-    '<div class="phrase" id="phr" aria-live="polite">&nbsp;</div>'+
+    '<div class="period" id="per" aria-live="polite"></div>'+
     '<div class="opts" id="opts"></div>'+
     '<div class="msg" id="msg" aria-live="polite"></div>'+
   '</div>';
   var card=view.firstElementChild;
   cleanup=function(){clearInterval(timer);clearTimeout(to)};
   function hud(){
-    $("#s1").textContent=timed?"⏱️ "+left+" s":T("Pregunta {a} de {b}",{a:Math.min(locked?n:n+1,N),b:N});
+    $("#s1").innerHTML=timed?TIMER+" "+left+" s":T("Pregunta {a} de {b}",{a:Math.min(locked?n:n+1,N),b:N});
     $("#s2").textContent=T("Aciertos {a}",{a:ok});
     $("#pg").style.width=((timed?left/60:n/N)*100)+"%";
   }
@@ -691,8 +575,8 @@ function quiz(timed){
     var t; do{t=randTime(S.level)}while(t===cur);
     cur=t;
     $("#host").innerHTML=faceSVG({total:cur});
-    var pr=period(cur); $("#per").textContent=pr.label;
-    $("#phr").innerHTML="&nbsp;"; $("#msg").textContent="";
+    $("#per").textContent=period(cur).label; $("#per").classList.remove("said");
+    $("#msg").textContent="";
     var o=shuffle([cur].concat(distractors(cur,S.level)));
     $("#opts").innerHTML=o.map(function(t){return '<button class="opt" type="button" data-t="'+t+'">'+fmt(t)+'</button>'}).join("");
     hud();
@@ -703,13 +587,13 @@ function quiz(timed){
     locked=true;
     var t=Number(b.dataset.t), good=(t===cur);
     n++;
-    $("#phr").textContent=phrase(cur);
+    $("#per").textContent=phrase(cur); $("#per").classList.add("said");
     if(good){
-      ok++; S.stars++; b.classList.add("ok"); beep([660,880]);
+      ok++; S.stars++; b.classList.add("ok"); b.innerHTML+=YES; beep([660,880]);
       $("#msg").textContent=pick([T("¡Correcto!"),T("¡Muy bien!"),T("¡Eso es!"),T("¡Genial!")]);
     }else{
-      b.classList.add("bad");
-      Array.prototype.forEach.call($("#opts").children,function(x){if(Number(x.dataset.t)===cur)x.classList.add("ok")});
+      b.classList.add("bad"); b.innerHTML+=NO;
+      Array.prototype.forEach.call($("#opts").children,function(x){if(Number(x.dataset.t)===cur){x.classList.add("ok");x.innerHTML+=YES}});
       beep([240,180]);
       $("#msg").textContent=T("¡Casi! Mira la solución.");
     }
@@ -726,10 +610,10 @@ function quiz(timed){
     var canUp=ok>=8&&S.level<5;
     card.innerHTML=
       '<div class="result"><h2>'+title+'</h2>'+
-      '<p class="sum">'+(timed?T("{a} correctas en 60 segundos",{a:ok}):T("{a} de {b} bien",{a:ok,b:N}))+'. '+T("Has ganado {a} ⭐",{a:ok})+'</p>'+
+      '<p class="sum">'+(timed?T("{a} correctas en 60 segundos",{a:ok}):T("{a} de {b} bien",{a:ok,b:N}))+'. '+T("Has ganado {a} {s}",{a:ok,s:STAR})+'</p>'+
       (timed?'<p class="sum">'+T("Récord en el nivel {a}:",{a:S.level})+' <b>'+(S.best[k]||0)+'</b>'+(isNew?' · '+T("¡Nuevo récord!"):'')+'</p>':'')+
-      '<div class="row"><button class="btn" type="button" id="again">'+T("Jugar otra vez")+'</button>'+
-      (canUp?'<button class="btn alt" type="button" id="up">'+T("Subir al nivel {a}",{a:S.level+1})+'</button>':'')+'</div></div>';
+      '<div class="row mid"><button class="btn primary" type="button" id="again">'+T("Otra vez")+'</button>'+
+      (canUp?'<button class="btn" type="button" id="up">'+T("Subir al nivel {a}",{a:S.level+1})+'</button>':'')+'<a class="btn ghost" href="../">'+T("Inicio")+'</a></div></div>';
     $("#again").onclick=function(){quiz(timed)};
     var up=$("#up");
     if(up)up.onclick=function(){S.level++;save();renderLevels();go(mode)};
@@ -756,15 +640,14 @@ function setGame(){
     '<div class="lcd" id="dig"></div>'+
     '<div class="phrase" id="phr"></div>'+
     '<div class="clock-wrap" id="host"></div>'+
-    '<div class="row"><button class="btn alt" type="button" id="hm">'+T("− 1 hora")+'</button><button class="btn alt" type="button" id="hp">'+T("+ 1 hora")+'</button></div>'+
-    '<div class="row"><button class="btn" type="button" id="go">'+T("Comprobar")+'</button></div>'+
+    '<div class="row mid"><button class="btn" type="button" id="hm">'+T("− 1 hora")+'</button><button class="btn primary" type="button" id="go">'+T("Comprobar")+'</button><button class="btn" type="button" id="hp">'+T("+ 1 hora")+'</button></div>'+
     '<div class="msg" id="msg" aria-live="polite"></div>'+
-    '<p class="hint">'+T("Arrastra la aguja azul para los minutos y la roja para las horas.")+'</p>'+
+    '<p class="hint note">'+T("Arrastra la aguja azul para los minutos y la roja para las horas.")+'</p>'+
   '</div>';
   var card=view.firstElementChild;
   function hud(){
     $("#s1").textContent=T("Reto {a} de {b}",{a:Math.min(n+1,N),b:N});
-    $("#s2").textContent="⭐ "+firstTry;
+    $("#s2").innerHTML=STAR+" "+firstTry;
     $("#pg").style.width=((n+(state==="next"?1:0))/N*100)+"%";
   }
   function round(){
@@ -815,9 +698,9 @@ function setGame(){
     var title=[T("¡A seguir practicando!"),T("¡Vas bien!"),T("¡Muy bien!"),T("¡Increíble!")][lvl];
     card.innerHTML=
       '<div class="result"><h2>'+title+'</h2>'+
-      '<p class="sum">'+T("{a} de {b} a la primera. Has ganado {a} ⭐",{a:firstTry,b:N})+'</p>'+
-      '<div class="row"><button class="btn" type="button" id="again">'+T("Jugar otra vez")+'</button>'+
-      (firstTry>=6&&S.level<5?'<button class="btn alt" type="button" id="up">'+T("Subir al nivel {a}",{a:S.level+1})+'</button>':'')+'</div></div>';
+      '<p class="sum">'+T("{a} de {b} a la primera. Has ganado {a} {s}",{a:firstTry,b:N,s:STAR})+'</p>'+
+      '<div class="row mid"><button class="btn primary" type="button" id="again">'+T("Otra vez")+'</button>'+
+      (firstTry>=6&&S.level<5?'<button class="btn" type="button" id="up">'+T("Subir al nivel {a}",{a:S.level+1})+'</button>':'')+'<a class="btn ghost" href="../">'+T("Inicio")+'</a></div></div>';
     $("#again").onclick=setGame;
     var up=$("#up");
     if(up)up.onclick=function(){S.level++;save();renderLevels();go(mode)};
@@ -836,9 +719,9 @@ function memory(){
   view.innerHTML=
   '<div class="card">'+
     '<div class="stat"><span id="s1">'+T("Intentos: {a}",{a:0})+'</span><span id="s2">'+T("Parejas: {a} de 6",{a:0})+'</span></div>'+
-    '<p class="hint" style="margin:0 0 8px">'+T("Une cada reloj con su hora.")+'</p>'+
+    '<p class="hint note">'+T("Une cada reloj con su hora.")+'</p>'+
     '<div class="mem" id="grid">'+cards.map(function(c){
-      return '<button class="mcard" type="button" data-t="'+c.t+'" aria-label="'+T("Carta")+'"><span class="in"><span class="mback">?</span><span class="mfront">'+(c.k==="c"?faceSVG({total:c.t}):'<b>'+fmt(c.t)+'</b><small>'+period(c.t).icon+'</small>')+'</span></span></button>';
+      return '<button class="mcard" type="button" data-t="'+c.t+'" aria-label="'+T("Carta")+'"><span class="in"><span class="mback">?</span><span class="mfront">'+(c.k==="c"?faceSVG({total:c.t}):'<b>'+fmt(c.t)+'</b>')+'</span></span></button>';
     }).join("")+'</div>'+
     '<div class="result" id="res" hidden></div>'+
   '</div>';
@@ -872,26 +755,16 @@ function memory(){
     res.hidden=false;
     res.innerHTML=
       '<h2>'+T("¡Todas las parejas!")+'</h2>'+
-      '<p class="sum">'+T("{a} intentos. Has ganado {b} ⭐",{a:moves,b:st})+'</p>'+
+      '<p class="sum">'+T("{a} intentos. Has ganado {b} {s}",{a:moves,b:st,s:STAR})+'</p>'+
       '<p class="sum">'+T("Mejor marca en el nivel {a}:",{a:S.level})+' <b>'+S.best[k]+'</b>'+(isNew?' · '+T("¡Nueva!"):'')+'</p>'+
-      '<div class="row"><button class="btn" type="button" id="again">'+T("Jugar otra vez")+'</button></div>';
+      '<div class="row mid"><button class="btn primary" type="button" id="again">'+T("Otra vez")+'</button><a class="btn ghost" href="../">'+T("Inicio")+'</a></div>';
     $("#again").onclick=memory;
     confetti();
   }
 }
 
 /* ---------- Inicio ---------- */
-function applyTheme(t){
-  if(t==="auto")document.documentElement.removeAttribute("data-theme");
-  else document.documentElement.setAttribute("data-theme",t);
-  try{localStorage.setItem("dash:theme",t)}catch(e){}
-  var b=$("#themeBtn"); b.textContent=t==="dark"?"☾":t==="light"?"☀":"◐"; b.title=T("Tema")+": "+t;
-}
-$("#themeBtn").onclick=function(){
-  var cur="auto"; try{cur=localStorage.getItem("dash:theme")||"auto"}catch(e){}
-  applyTheme({auto:"light",light:"dark",dark:"auto"}[cur]||"auto");
-};
-(function(){var t="auto";try{t=localStorage.getItem("dash:theme")||"auto"}catch(e){}applyTheme(t)})();
+$("#starIc").innerHTML=STAR;
 hudStars(); applyLang(); applyHelp(); renderTabs(); renderLevels();
 if(window.FamProfiles){
   window.FamProfiles.init({

@@ -362,7 +362,7 @@ function api(method,path,body){
 function getJSON(path){
   return api('GET',path).then(function(r){
     if(r.status===404)return null;
-    if(r.status!==200)throw new Error('GitHub '+r.status);
+    if(r.status!==200){var e=new Error('GitHub '+r.status);e.status=r.status;throw e}
     return {data:JSON.parse(b64d(r.json.content)),sha:r.json.sha};
   });
 }
@@ -797,10 +797,14 @@ function boot(){
     var last=null;try{last=localStorage.getItem(LSL)}catch(e){}
     var p=profiles.filter(function(x){return x.id===last})[0];
     if(p)selectProfile(p);else renderWho();
-  }).catch(function(){
-    $('#whoMsg').textContent='No se pudo leer tu repositorio. Revisa la conexi\u00F3n o el token.';
+  }).catch(function(e){
+    var st=e&&e.status;
+    $('#whoMsg').textContent=st===401?'El token ha caducado o ya no es v\u00E1lido.'
+      :st===403?'GitHub no deja leer los archivos con este token (403). Revisa que tenga Contents: lectura y escritura.'
+      :'No se pudo leer tu repositorio. Revisa la conexi\u00F3n o el token.';
     $('#profiles').innerHTML='';
     var rb=h('button',{'class':'btn',type:'button',text:'Reintentar'});rb.onclick=boot;$('#profiles').appendChild(rb);
+    var tb=h('button',{'class':'btn',type:'button',text:'Cambiar token'});tb.onclick=function(){show('connect')};$('#profiles').appendChild(tb);
   });
 }
 boot();

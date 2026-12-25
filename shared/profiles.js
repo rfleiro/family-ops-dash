@@ -33,6 +33,7 @@
       add: '+ Añadir niño/a', name: 'Nombre', addOk: 'Añadir', cancel: 'Cancelar', saving: 'Guardando…',
       errAdd: 'No se pudo guardar el perfil. Revisa la conexión.', errLoad: 'No se pudo cargar el perfil. Revisa la conexión.',
       errList: 'No se pudo leer tu repositorio. Revisa la conexión o el token.', retry: 'Reintentar',
+      errList401: 'El token ha caducado o ya no es válido.', errList403: 'GitHub no deja leer los archivos con este token (403). Revisa que tenga Contents: lectura y escritura.', changeTok: 'Cambiar token',
       disconnect: 'Desconectar este navegador', disconnectAsk: '¿Desconectar este navegador? Los datos siguen guardados en tu repositorio.',
       s_ok: '☁ guardado en tu repositorio privado', s_saving: '☁ guardando…', s_dirty: '☁ cambios pendientes de guardar',
       s_error: '⚠ no se pudo guardar; se reintentará', s_guest: 'Solo en este navegador (invitado)', guestName: 'Invitado',
@@ -50,6 +51,7 @@
       add: '+ Add child', name: 'Name', addOk: 'Add', cancel: 'Cancel', saving: 'Saving…',
       errAdd: "Couldn't save the profile. Check the connection.", errLoad: "Couldn't load the profile. Check the connection.",
       errList: "Couldn't read your repository. Check the connection or the token.", retry: 'Retry',
+      errList401: 'The token has expired or is no longer valid.', errList403: "GitHub won't let this token read the files (403). Check that it has Contents: read and write.", changeTok: 'Change token',
       disconnect: 'Disconnect this browser', disconnectAsk: 'Disconnect this browser? The data stays in your repository.',
       s_ok: '☁ saved in your private repository', s_saving: '☁ saving…', s_dirty: '☁ changes waiting to be saved',
       s_error: "⚠ couldn't save; will retry", s_guest: 'This browser only (guest)', guestName: 'Guest',
@@ -67,6 +69,7 @@
       add: '+ Engadir neno/a', name: 'Nome', addOk: 'Engadir', cancel: 'Cancelar', saving: 'Gardando…',
       errAdd: 'Non se puido gardar o perfil. Revisa a conexión.', errLoad: 'Non se puido cargar o perfil. Revisa a conexión.',
       errList: 'Non se puido ler o teu repositorio. Revisa a conexión ou o token.', retry: 'Reintentar',
+      errList401: 'O token caducou ou xa non é válido.', errList403: 'GitHub non deixa ler os ficheiros con este token (403). Revisa que teña Contents: lectura e escritura.', changeTok: 'Cambiar token',
       disconnect: 'Desconectar este navegador', disconnectAsk: 'Desconectar este navegador? Os datos seguen gardados no teu repositorio.',
       s_ok: '☁ gardado no teu repositorio privado', s_saving: '☁ gardando…', s_dirty: '☁ cambios pendentes de gardar',
       s_error: '⚠ non se puido gardar; reintentarase', s_guest: 'Só neste navegador (convidado)', guestName: 'Convidado',
@@ -97,7 +100,7 @@
   function getJSON(path) {
     return api('GET', path).then(function (r) {
       if (r.status === 404) return null;
-      if (r.status !== 200) throw new Error('GitHub ' + r.status);
+      if (r.status !== 200) { var e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
       return { data: JSON.parse(b64d(r.json.content)), sha: r.json.sha };
     });
   }
@@ -308,10 +311,11 @@
       var p = auto && profiles.filter(function (x) { return x.id === last; })[0];
       if (p) { select(p); return; }
       render();
-    }).catch(function () {
-      msg.textContent = tr('errList');
+    }).catch(function (e) {
+      msg.textContent = tr(e && (e.status === 401 || e.status === 403) ? 'errList' + e.status : 'errList');
       var rb = h('button', { 'class': 'fam-btn', type: 'button', text: tr('retry') }); rb.onclick = function () { openWho(auto); };
-      list.appendChild(rb);
+      var tb = h('button', { 'class': 'fam-btn g', type: 'button', text: tr('changeTok') }); tb.onclick = openConnect;
+      list.appendChild(rb); list.appendChild(tb);
     });
   }
   function select(p) {

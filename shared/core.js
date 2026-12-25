@@ -42,7 +42,7 @@ window.DashCore = (function(){
 
 
 const API = "https://api.github.com";
-const BUILD = "20261208-2300";
+const BUILD = "20261225-1940";
 
 let M       = null;
 let REPO    = "";

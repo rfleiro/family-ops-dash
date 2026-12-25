@@ -565,7 +565,7 @@ function put(){
   });
   $('#ready').onclick=function(){
     if(busy)return;
-    if(basket.children.length===n)correct(SAY.there(n),n);
+    if(basket.children.length===n)correct(n===1?SAY.good:SAY.there(n),n);
     else wrong(basket,[SAY.recount,SAY.put(n)]);
   };
   say(SAY.put(n),{ask:1});
@@ -579,7 +579,7 @@ function more(){
     range(1,v).forEach(function(){x.appendChild(h('span',{text:em}))});
     x.onclick=function(){
       if(busy)return;
-      if(v===want){hit(x);correct(SAY.there(v))}else wrong(x,[SAY.again,less?SAY.less:SAY.more]);
+      if(v===want){hit(x);correct(v===1?SAY.good:SAY.there(v))}else wrong(x,[SAY.again,less?SAY.less:SAY.more]);
     };
     $('#opts').appendChild(x);
   });

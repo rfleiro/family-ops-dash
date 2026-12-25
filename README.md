@@ -6,17 +6,20 @@ Static, dependency-free dashboards. No build step, no backend.
 
     index.html          hub — lists the dashboards
     shared/
-      core.js           engine: config, API client, state, sync, rendering
       style.css         design tokens and components
+      theme.js          light / dark switch
+      profiles.js       child profiles and saving
     <id>/
-      index.html        one dashboard: its manifest only
+      index.html        one app
+    STANDARD.md         look and structure rules
+    tools/check-apps.js checks the pages against them
 
 Each dashboard has a short `id` that namespaces its stored settings, so they
 never collide and each can point at a different data source.
 
 ## Adding a dashboard
 
-1. Create `<id>/index.html` (a short `id`; see shared/core.js for the manifest format)
+1. Create `<id>/index.html` (a short `id`), following STANDARD.md
 2. Add a row to the registry in the root `index.html`
 
 ## Configuration

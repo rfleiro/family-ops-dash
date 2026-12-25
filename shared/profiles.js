@@ -10,6 +10,8 @@
  *
  * Usage:
  *   FamProfiles.init({app, lang:()=>'es', defaults, normalize, merge, onLoad, onData});
+ *   onLeave() is optional: the picker is opening, so stop any game or timer.
+ *   text is optional: the app's own wording, as {es: {whoTitle: '…', guest: '…'}}.
  *   FamProfiles.save(data); FamProfiles.flush(); FamProfiles.openPicker();
  *   FamProfiles.chip() / FamProfiles.syncEl()  -> elements to place in the page
  */
@@ -31,6 +33,8 @@
       errPush: 'El token no puede escribir (necesita Contents: lectura y escritura).', errNet: 'No se pudo conectar. ¿Hay internet?',
       whoTitle: '¿Quién juega?', loading: 'Cargando…', none: 'Aún no hay nadie. Añade a la primera persona.',
       add: '+ Añadir niño/a', name: 'Nombre', addOk: 'Añadir', cancel: 'Cancelar', saving: 'Guardando…',
+      edit: "Quitar perfiles", editDone: "Hecho", errRemove: "No se pudo quitar el perfil. Revisa la conexión.",
+      removeAsk: function (n) { return '¿Quitar el perfil de ' + n + '? Desaparece de todas las apps y se borra su progreso en esta.'; },
       errAdd: 'No se pudo guardar el perfil. Revisa la conexión.', errLoad: 'No se pudo cargar el perfil. Revisa la conexión.',
       errList: 'No se pudo leer tu repositorio. Revisa la conexión o el token.', retry: 'Reintentar',
       disconnect: 'Desconectar este navegador', disconnectAsk: '¿Desconectar este navegador? Los datos siguen guardados en tu repositorio.',
@@ -49,6 +53,8 @@
       errPush: "The token can't write (it needs Contents: read and write).", errNet: "Couldn't connect. Is there internet?",
       whoTitle: "Who's playing?", loading: 'Loading…', none: 'Nobody yet. Add the first person.',
       add: '+ Add child', name: 'Name', addOk: 'Add', cancel: 'Cancel', saving: 'Saving…',
+      edit: "Remove profiles", editDone: "Done", errRemove: "Couldn't remove the profile. Check the connection.",
+      removeAsk: function (n) { return 'Remove the profile of ' + n + '? It disappears from every app, and its progress in this one is deleted.'; },
       errAdd: "Couldn't save the profile. Check the connection.", errLoad: "Couldn't load the profile. Check the connection.",
       errList: "Couldn't read your repository. Check the connection or the token.", retry: 'Retry',
       disconnect: 'Disconnect this browser', disconnectAsk: 'Disconnect this browser? The data stays in your repository.',
@@ -67,6 +73,8 @@
       errPush: 'O token non pode escribir (precisa Contents: lectura e escritura).', errNet: 'Non se puido conectar. Hai internet?',
       whoTitle: 'Quen xoga?', loading: 'Cargando…', none: 'Aínda non hai ninguén. Engade a primeira persoa.',
       add: '+ Engadir neno/a', name: 'Nome', addOk: 'Engadir', cancel: 'Cancelar', saving: 'Gardando…',
+      edit: "Quitar perfís", editDone: "Feito", errRemove: "Non se puido quitar o perfil. Revisa a conexión.",
+      removeAsk: function (n) { return 'Quitar o perfil de ' + n + '? Desaparece de todas as apps e bórrase o seu progreso nesta.'; },
       errAdd: 'Non se puido gardar o perfil. Revisa a conexión.', errLoad: 'Non se puido cargar o perfil. Revisa a conexión.',
       errList: 'Non se puido ler o teu repositorio. Revisa a conexión ou o token.', retry: 'Reintentar',
       disconnect: 'Desconectar este navegador', disconnectAsk: 'Desconectar este navegador? Os datos seguen gardados no teu repositorio.',
@@ -81,7 +89,7 @@
   var dirty = false, ver = 0, session = 0, nav = 0, saving = null, flushT = null, pendingImport = null;
   var ui = {}, syncState = 'off';
 
-  function tr(k) { var l = (opts && opts.lang && opts.lang()) || 'es'; var d = T[l] || T.es; return d[k] !== undefined ? d[k] : T.es[k]; }
+  function tr(k) { var l = (opts && opts.lang && opts.lang()) || 'es'; var own = opts && opts.text && opts.text[l]; if (own && own[k] !== undefined) return own[k]; var d = T[l] || T.es; return d[k] !== undefined ? d[k] : T.es[k]; }
   function rj(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function wj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function cacheKey(id) { return opts.app + ':cache:' + id; }
@@ -216,6 +224,7 @@
       '.fam-btn.g{background:transparent}',
       '.fam-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}',
       '.fam-prof{display:flex;align-items:center;gap:10px;font:600 17px "Barlow Condensed","Arial Narrow",system-ui,sans-serif;border:1px solid var(--line,#dedbd1);background:var(--card,var(--panel,#fff));color:inherit;border-radius:10px;padding:10px;cursor:pointer;text-align:left}',
+      '.fam-list.edit .fam-prof{border-color:var(--bad,var(--cap,#c0262d))}.fam-list.edit .fam-prof::after{content:"\\00d7";margin-left:auto;color:var(--bad,var(--cap,#c0262d))}',
       '.fam-prof:hover{border-color:var(--blue,var(--accent,#1f4fd1))}',
       '.fam-av{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:600;flex:none}',
       '.fam-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line,#dedbd1);background:var(--card,var(--panel,#fff));color:var(--ink,#1c2230);border-radius:6px;padding:2px 10px 2px 3px;cursor:pointer;font:600 13px "Barlow",system-ui,sans-serif}',
@@ -287,7 +296,7 @@
     setSync('guest'); updateChip(); showOv(false); opts.onLoad(data, 'guest');
   }
   function openWho(auto) {
-    var here = ++nav;
+    var here = ++nav, editing = false;
     var c = card(tr('whoTitle')), msg = h('div', { 'class': 'fam-hint', text: tr('loading') }), list = h('div', { 'class': 'fam-list' });
     c.appendChild(msg); c.appendChild(list);
     showOv(true);
@@ -295,7 +304,7 @@
       list.innerHTML = '';
       profiles.forEach(function (p) {
         var b = h('button', { 'class': 'fam-prof', type: 'button' }, [avatar(p.name, p.color), h('span', { text: p.name })]);
-        b.onclick = function () { select(p); };
+        b.onclick = function () { if (editing) remove(p); else select(p); };
         list.appendChild(b);
       });
       msg.textContent = profiles.length ? '' : tr('none');
@@ -332,7 +341,13 @@
         try { caches.forEach(function (k) { localStorage.removeItem(k); }); localStorage.removeItem(KEYS.conn); localStorage.removeItem(KEYS.last); localStorage.removeItem('peques:name'); } catch (e) { }
         conn = null; active = null; profiles = []; dirty = false; updateChip(); setSync('off'); openConnect();
       };
-      c.appendChild(h('div', { 'class': 'fam-foot' }, [gb, db]));
+      var eb = h('button', { type: 'button', text: tr('edit') });
+      eb.hidden = !profiles.length;
+      eb.onclick = function () {
+        editing = !editing; eb.textContent = tr(editing ? 'editDone' : 'edit');
+        list.classList.toggle('edit', editing);
+      };
+      c.appendChild(h('div', { 'class': 'fam-foot' }, [gb, eb, db]));
     }
     loadProfiles().then(function () {
       if (here !== nav) return;
@@ -345,6 +360,30 @@
       msg.textContent = tr('errList');
       var rb = h('button', { 'class': 'fam-btn', type: 'button', text: tr('retry') }); rb.onclick = function () { openWho(auto); };
       list.appendChild(rb);
+    });
+  }
+  /* the list is shared, so the child leaves every app; only this app's progress file goes */
+  function remove(p) {
+    if (!confirm(tr('removeAsk')(p.name))) return;
+    var here = ++nav, wait = saving || Promise.resolve();
+    if (active && active.id === p.id) { active = null; dirty = false; session++; updateChip(); setSync('off'); }
+    var c = card(tr('whoTitle')), msg = h('div', { 'class': 'fam-hint', text: tr('saving') }); c.appendChild(msg);
+    wait.then(function () {
+      return updateProfiles(function (l) { return l.filter(function (x) { return x.id !== p.id; }); }, 'profiles: remove');
+    }).then(function () {
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.slice(-(p.id.length + 7)) === ':cache:' + p.id) localStorage.removeItem(k); });
+        if (localStorage.getItem(KEYS.last) === p.id) localStorage.removeItem(KEYS.last);
+      } catch (e) { }
+      return getJSON(pfile(p.id)).then(function (r) {
+        return r && api('DELETE', pfile(p.id), { message: opts.app + ': remove progress', sha: r.sha }).then(function (w) {
+          if (w.status !== 200) throw new Error('GitHub ' + w.status);
+        });
+      });
+    }).then(function () { if (here === nav) openWho(false); }, function () {
+      if (here !== nav) return;
+      msg.textContent = tr('errRemove');
+      setTimeout(function () { if (here === nav) openWho(false); }, 2500);
     });
   }
   function select(p) {
@@ -373,6 +412,7 @@
   }
   function openPicker() {
     /* wait for the save, but not for ever: with a bad connection it can finish later */
+    if (opts.onLeave) opts.onLeave();
     Promise.race([flush(), new Promise(function (r) { setTimeout(r, 4000); })])
       .then(function () { if (!conn) openConnect(); else openWho(false); });
   }

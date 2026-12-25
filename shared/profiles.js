@@ -35,7 +35,7 @@
       add: '+ Añadir niño/a', name: 'Nombre', addOk: 'Añadir', cancel: 'Cancelar', saving: 'Guardando…',
       edit: "Quitar perfiles", editDone: "Hecho", errRemove: "No se pudo quitar el perfil. Revisa la conexión.",
       removeAsk: function (n) { return '¿Quitar el perfil de ' + n + '? Desaparece de todas las apps y se borra su progreso en esta.'; },
-      errAdd: 'No se pudo guardar el perfil. Revisa la conexión.', errLoad: 'No se pudo cargar el perfil. Revisa la conexión.',
+      errAdd: 'No se pudo guardar el perfil. Revisa la conexión.', errSame: 'Ya hay un perfil con ese nombre.', errLoad: 'No se pudo cargar el perfil. Revisa la conexión.',
       errList: 'No se pudo leer tu repositorio. Revisa la conexión o el token.', retry: 'Reintentar',
       disconnect: 'Desconectar este navegador', disconnectAsk: '¿Desconectar este navegador? Los datos siguen guardados en tu repositorio.',
       disconnectLose: 'Hay progreso que aún no se ha guardado en tu repositorio y se perderá. ¿Desconectar de todas formas?',
@@ -55,7 +55,7 @@
       add: '+ Add child', name: 'Name', addOk: 'Add', cancel: 'Cancel', saving: 'Saving…',
       edit: "Remove profiles", editDone: "Done", errRemove: "Couldn't remove the profile. Check the connection.",
       removeAsk: function (n) { return 'Remove the profile of ' + n + '? It disappears from every app, and its progress in this one is deleted.'; },
-      errAdd: "Couldn't save the profile. Check the connection.", errLoad: "Couldn't load the profile. Check the connection.",
+      errAdd: "Couldn't save the profile. Check the connection.", errSame: 'There is already a profile with that name.', errLoad: "Couldn't load the profile. Check the connection.",
       errList: "Couldn't read your repository. Check the connection or the token.", retry: 'Retry',
       disconnect: 'Disconnect this browser', disconnectAsk: 'Disconnect this browser? The data stays in your repository.',
       disconnectLose: 'Some progress has not been saved to your repository yet and will be lost. Disconnect anyway?',
@@ -75,7 +75,7 @@
       add: '+ Engadir neno/a', name: 'Nome', addOk: 'Engadir', cancel: 'Cancelar', saving: 'Gardando…',
       edit: "Quitar perfís", editDone: "Feito", errRemove: "Non se puido quitar o perfil. Revisa a conexión.",
       removeAsk: function (n) { return 'Quitar o perfil de ' + n + '? Desaparece de todas as apps e bórrase o seu progreso nesta.'; },
-      errAdd: 'Non se puido gardar o perfil. Revisa a conexión.', errLoad: 'Non se puido cargar o perfil. Revisa a conexión.',
+      errAdd: 'Non se puido gardar o perfil. Revisa a conexión.', errSame: 'Xa hai un perfil con ese nome.', errLoad: 'Non se puido cargar o perfil. Revisa a conexión.',
       errList: 'Non se puido ler o teu repositorio. Revisa a conexión ou o token.', retry: 'Reintentar',
       disconnect: 'Desconectar este navegador', disconnectAsk: 'Desconectar este navegador? Os datos seguen gardados no teu repositorio.',
       disconnectLose: 'Hai progreso que aínda non se gardou no teu repositorio e perderase. Desconectar igualmente?',
@@ -160,15 +160,20 @@
     if (saving) return saving.then(flush);
     if (!active || active === 'guest' || !conn || !dirty) return Promise.resolve();
     setSync('saving');
-    var me = active, path = pfile(me.id), d = data, sha = remoteSha, mySession = session;
+    var me = active, path = pfile(me.id), d = data, sha = remoteSha, mySession = session, base;
     function current() { return active === me && session === mySession; }
     function attempt(n) {
       var v = ver;
       if (current()) d = data;
+      if (current() || !base) base = JSON.stringify(d);
       return putJSON(path, d, sha, opts.app + ': ' + me.name).then(function (r) {
         if (r.status === 200 || r.status === 201) {
           if (!current()) {
-            if (conn && (!active || active.id !== me.id)) wj(cacheKey(me.id), { data: d, dirty: false });
+            if (!conn || (active && active.id === me.id)) return;
+            /* answers given after this save was sent are only in the cache: send them too */
+            var c = rj(cacheKey(me.id)), late = c && c.dirty && c.data && JSON.stringify(c.data);
+            if (late && late !== base) { base = late; sha = r.json.content.sha; d = opts.merge(d, c.data); return attempt(0); }
+            wj(cacheKey(me.id), { data: d, dirty: false });
             return;
           }
           remoteSha = r.json.content.sha;
@@ -231,7 +236,8 @@
       '.fam-chip .fam-av{width:24px;height:24px;font-size:12px}',
       '.fam-sync{font-size:12px;color:var(--muted,#697181)}.fam-sync.err{color:var(--bad,var(--cap,#c0262d))}',
       '.fam-foot{margin-top:14px;display:flex;gap:12px;flex-wrap:wrap}',
-      '.fam-foot button{background:none;border:0;color:var(--muted,#697181);text-decoration:underline;cursor:pointer;font:inherit;font-size:12.5px;padding:0}'
+      '.fam-foot button{background:none;border:0;color:var(--muted,#697181);text-decoration:underline;cursor:pointer;font:inherit;font-size:12.5px;padding:0}',
+      '@media (pointer:coarse){.fam-chip,.fam-foot button{min-height:40px}}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -299,6 +305,25 @@
     var here = ++nav, editing = false;
     var c = card(tr('whoTitle')), msg = h('div', { 'class': 'fam-hint', text: tr('loading') }), list = h('div', { 'class': 'fam-list' });
     c.appendChild(msg); c.appendChild(list);
+    /* always there, also while the list loads or if it can't be read */
+    var body = h('div'); c.appendChild(body);
+    var gb = h('button', { type: 'button', text: tr('guest') }); gb.onclick = guest;
+    var db = h('button', { type: 'button', text: tr('disconnect') });
+    db.onclick = function () {
+      var caches = [];
+      try { caches = Object.keys(localStorage).filter(function (k) { return k.indexOf(':cache:') > 0; }); } catch (e) { }
+      var unsaved = caches.some(function (k) { var x = rj(k); return x && x.dirty; });
+      if (!confirm(tr(unsaved ? 'disconnectLose' : 'disconnectAsk'))) return;
+      try { caches.forEach(function (k) { localStorage.removeItem(k); }); localStorage.removeItem(KEYS.conn); localStorage.removeItem(KEYS.last); localStorage.removeItem('peques:name'); } catch (e) { }
+      conn = null; active = null; profiles = []; dirty = false; updateChip(); setSync('off'); openConnect();
+    };
+    var eb = h('button', { type: 'button', text: tr('edit') });
+    eb.hidden = true;
+    eb.onclick = function () {
+      editing = !editing; eb.textContent = tr(editing ? 'editDone' : 'edit');
+      list.classList.toggle('edit', editing);
+    };
+    c.appendChild(h('div', { 'class': 'fam-foot' }, [gb, eb, db]));
     showOv(true);
     function render() {
       list.innerHTML = '';
@@ -319,35 +344,22 @@
         var name = nm.value.trim(); if (!name || ok.disabled) return;
         var p = { id: slug(name) + '-' + Math.random().toString(36).slice(2, 6), name: name, color: COLORS[profiles.length % COLORS.length] };
         msg.textContent = tr('saving'); ok.disabled = true;
-        updateProfiles(function (l) { l.push(p); return l; }, 'profiles: add').then(function () {
+        updateProfiles(function (l) {
+          if (l.some(function (x) { return x.name.trim().toLowerCase() === name.toLowerCase(); })) throw new Error('same name');
+          l.push(p); return l;
+        }, 'profiles: add').then(function () {
           if (here !== nav) return;
           var lg = opts.legacy && opts.legacy();
           if (profiles.length === 1 && lg && opts.hasLegacy && opts.hasLegacy(lg) && confirm(tr('importAsk')(name))) pendingImport = opts.normalize(lg);
           select(p);
-        }).catch(function () { msg.textContent = tr('errAdd'); ok.disabled = false; });
+        }).catch(function (e) { msg.textContent = tr(e && e.message === 'same name' ? 'errSame' : 'errAdd'); ok.disabled = false; });
       }
       ok.onclick = doAdd;
       nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') doAdd(); });
       var row = h('div', { 'class': 'fam-row' }, [add]);
       if (active) { var back = h('button', { 'class': 'fam-btn g', type: 'button', text: tr('cancel') }); back.onclick = function () { showOv(false); }; row.appendChild(back); }
-      c.appendChild(addRow); c.appendChild(row);
-      var gb = h('button', { type: 'button', text: tr('guest') }); gb.onclick = guest;
-      var db = h('button', { type: 'button', text: tr('disconnect') });
-      db.onclick = function () {
-        var caches = [];
-        try { caches = Object.keys(localStorage).filter(function (k) { return k.indexOf(':cache:') > 0; }); } catch (e) { }
-        var unsaved = caches.some(function (k) { var x = rj(k); return x && x.dirty; });
-        if (!confirm(tr(unsaved ? 'disconnectLose' : 'disconnectAsk'))) return;
-        try { caches.forEach(function (k) { localStorage.removeItem(k); }); localStorage.removeItem(KEYS.conn); localStorage.removeItem(KEYS.last); localStorage.removeItem('peques:name'); } catch (e) { }
-        conn = null; active = null; profiles = []; dirty = false; updateChip(); setSync('off'); openConnect();
-      };
-      var eb = h('button', { type: 'button', text: tr('edit') });
+      body.appendChild(addRow); body.appendChild(row);
       eb.hidden = !profiles.length;
-      eb.onclick = function () {
-        editing = !editing; eb.textContent = tr(editing ? 'editDone' : 'edit');
-        list.classList.toggle('edit', editing);
-      };
-      c.appendChild(h('div', { 'class': 'fam-foot' }, [gb, eb, db]));
     }
     loadProfiles().then(function () {
       if (here !== nav) return;

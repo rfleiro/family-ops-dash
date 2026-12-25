@@ -424,7 +424,7 @@ function faceSVG(o){
     x=100+76*Math.sin(a); y=100-76*Math.cos(a);
     s+='<text class="mlabel" x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="600" fill="var(--muted)">'+(i*5)+'</text>';
   }
-  s+='<g class="hh" transform="rotate('+(total*0.5)+' 100 100)"><line x1="100" y1="110" x2="100" y2="58" stroke="var(--hour)" stroke-width="7" stroke-linecap="round"/></g>';
+  s+='<g class="hh" transform="rotate('+(total*0.5)+' 100 100)"><line x1="100" y1="110" x2="100" y2="58" stroke="var(--hour)" stroke-width="7" stroke-linecap="round"/>'+(live?'<circle cx="100" cy="58" r="7" fill="var(--hour)" stroke="var(--card)" stroke-width="2"/>':'')+'</g>';
   s+='<g class="mh" transform="rotate('+((total%60)*6)+' 100 100)"><line x1="100" y1="114" x2="100" y2="20" stroke="var(--minute)" stroke-width="4.5" stroke-linecap="round"/>'+(live?'<circle cx="100" cy="21" r="7" fill="var(--minute)" stroke="var(--card)" stroke-width="2"/>':'')+'</g>';
   s+='<circle cx="100" cy="100" r="6" fill="var(--ink)"/></svg>';
   return s;
@@ -447,21 +447,32 @@ function liveClock(host,o){
     else if(pm<15&&m>=45)H--;
     api.set(H*60+m);
   }
-  function handle(e){
+  function gap(a,b){var d=Math.abs(a-b)%360;return d>180?360-d:d}
+  function handle(e,start){
     var r=svg.getBoundingClientRect();
-    var dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
-    if(Math.hypot(dx,dy)<r.width*0.06)return;
+    var dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), dist=Math.hypot(dx,dy)/r.width*200;
+    if(dist<12)return;
     var ang=Math.atan2(dx,-dy)*180/Math.PI;
     if(ang<0)ang+=360;
+    if(start){
+      // the short hand is taken only when the touch is on it and not nearer the long one
+      var gh=gap(ang,api.total*0.5), gm=gap(ang,(api.total%60)*6);
+      hourDrag=dist<56&&gh<=22&&gh<gm;
+    }
+    if(hourDrag){
+      var mm=api.total%60, t=((Math.round((ang*2-mm)/60)*60+mm)%720+720)%720;
+      if(t!==api.total)api.set(t);
+      return;
+    }
     var m=Math.round(ang/6/api.snap)*api.snap;
     if(m>=60)m=0;
     if(m!==api.total%60)fromMinute(m);
   }
-  var drag=false;
+  var drag=false, hourDrag=false;
   svg.addEventListener("pointerdown",function(e){
     drag=true;
     try{svg.setPointerCapture(e.pointerId)}catch(x){}
-    handle(e); e.preventDefault();
+    handle(e,true); e.preventDefault();
   });
   svg.addEventListener("pointermove",function(e){if(drag)handle(e)});
   var end=function(){drag=false};
@@ -488,7 +499,7 @@ var EN={
 "Aguja corta":"Short hand","Aguja larga":"Long hand","horas":"hours","minutos":"minutes",
 "Antes del mediodía":"Before noon","Después del mediodía":"After noon",
 "En punto":"O’clock","Y cuarto":"Quarter past","Y media":"Half past","Menos cuarto":"Quarter to","Escuchar":"Listen",
-"Arrastra la punta de la aguja azul y mira cómo cambia la hora.":"Drag the tip of the blue hand and watch the time change.",
+"Arrastra la aguja azul para los minutos y la roja para las horas.":"Drag the blue hand for the minutes and the red one for the hours.",
 "Los cuartos, con las 3":"Quarters, with 3 o’clock","Cómo se lee":"How to say it","El día tiene 24 horas":"The day has 24 hours",
 "Pregunta {a} de {b}":"Question {a} of {b}","Aciertos {a}":"Correct {a}",
 "¡Correcto!":"Correct!","¡Muy bien!":"Very good!","¡Eso es!":"That’s it!","¡Genial!":"Great!",
@@ -497,7 +508,6 @@ var EN={
 "{a} correctas en 60 segundos":"{a} correct in 60 seconds","{a} de {b} bien":"{a} of {b} right","Has ganado {a} ⭐":"You earned {a} ⭐",
 "Récord en el nivel {a}:":"Best at level {a}:","¡Nuevo récord!":"New record!","Jugar otra vez":"Play again","Subir al nivel {a}":"Go up to level {a}",
 "Pon esta hora en el reloj":"Put this time on the clock","− 1 hora":"− 1 hour","+ 1 hora":"+ 1 hour","Comprobar":"Check",
-"Arrastra la punta de la aguja azul. La roja la acompaña.":"Drag the tip of the blue hand. The red one follows.",
 "Reto {a} de {b}":"Task {a} of {b}","¡Perfecto!":"Perfect!","¡Bien! Lo has conseguido.":"Well done! You got it.",
 "Así se pone: {a}.":"Like this: {a}.","La hora está bien, pero revisa los minutos (aguja azul).":"The hour is right, but check the minutes (blue hand).",
 "Ahora marca {a}. ¡Inténtalo otra vez!":"It shows {a}. Try again!","Ver resultado →":"See result →","Siguiente →":"Next →",
@@ -620,7 +630,7 @@ function learn(){
       '<button class="btn" type="button" id="sp">'+T("Escuchar")+'</button>'+
       '<label class="check"><input type="checkbox" id="mins"> '+T("Ver minutos")+'</label>'+
     '</div>'+
-    '<p class="hint">'+T("Arrastra la punta de la aguja azul y mira cómo cambia la hora.")+'</p>'+
+    '<p class="hint">'+T("Arrastra la aguja azul para los minutos y la roja para las horas.")+'</p>'+
   '</div>'+
   '<div class="card"><h2>'+T("Los cuartos, con las 3")+'</h2><div class="minis">'+minis+'</div></div>'+
   '<div class="card"><h2>'+T("Cómo se lee")+'</h2><ul class="rules">'+RULES[L].join("")+'</ul></div>'+
@@ -749,7 +759,7 @@ function setGame(){
     '<div class="row"><button class="btn alt" type="button" id="hm">'+T("− 1 hora")+'</button><button class="btn alt" type="button" id="hp">'+T("+ 1 hora")+'</button></div>'+
     '<div class="row"><button class="btn" type="button" id="go">'+T("Comprobar")+'</button></div>'+
     '<div class="msg" id="msg" aria-live="polite"></div>'+
-    '<p class="hint">'+T("Arrastra la punta de la aguja azul. La roja la acompaña.")+'</p>'+
+    '<p class="hint">'+T("Arrastra la aguja azul para los minutos y la roja para las horas.")+'</p>'+
   '</div>';
   var card=view.firstElementChild;
   function hud(){

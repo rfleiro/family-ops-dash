@@ -403,7 +403,7 @@ function h(tag,attrs,kids){var e=document.createElement(tag);for(var k in (attrs
 /* ─── almacenamiento: perfiles en repo privado + invitado local ─── */
 var LS='tablas:v1',LSC='tablas:conn',LSL='tablas:last',LSK='tablas:cache:';
 var COLORS=['#d6403b','#1f4fd1','#1f8a4c','#c27a0e','#7a4fd1','#0e8fa8'];
-function defaults(){return {facts:{},best:{timed:0},prefs:{tables:[2,3,4,5],max:10,mode:'practice',count:20,input:'type'},sessions:0}}
+function defaults(){return {facts:{},best:{timed:0,by:{}},prefs:{tables:[2,3,4,5],max:10,mode:'practice',count:20,input:'type'},sessions:0}}
 function rj(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function wj(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var ALL=[1,2,3,4,5,6,7,8,9,10,11,12];
@@ -417,6 +417,8 @@ function normalize(s){
     if(/^([1-9]|1[0-2])x([1-9]|1[0-2])$/.test(k)&&v&&typeof v==='object')d.facts[k]={box:Math.min(3,Math.floor(num(v.box))),c:num(v.c),w:num(v.w),ms:num(v.ms)};
   });
   d.best.timed=num(s.best&&s.best.timed);
+  var by=s.best&&s.best.by||{};
+  Object.keys(by).forEach(function(k){if(/^\d+(-\d+)*\|1[02]\|(type|choice)$/.test(k)&&num(by[k]))d.best.by[k]=by[k]});
   d.sessions=num(s.sessions);
   if(num(s.resetAt))d.resetAt=s.resetAt;
   if(Array.isArray(p.tables))d.prefs.tables=p.tables.filter(function(t,i,l){return ALL.indexOf(t)>=0&&l.indexOf(t)===i});
@@ -429,6 +431,7 @@ function mergeData(remote,local){
   if((o.resetAt||0)!==(l.resetAt||0)){var win=(o.resetAt||0)>(l.resetAt||0)?o:l;win.prefs=l.prefs;return win}
   Object.keys(l.facts).forEach(function(k){var a=o.facts[k],b=l.facts[k];if(!a||(b.c+b.w)>=(a.c+a.w))o.facts[k]=b});
   o.best.timed=Math.max(o.best.timed||0,l.best.timed||0);
+  Object.keys(l.best.by).forEach(function(k){o.best.by[k]=Math.max(o.best.by[k]||0,l.best.by[k])});
   o.sessions=Math.max(o.sessions,l.sessions);
   o.prefs=l.prefs;
   return o;
@@ -591,6 +594,8 @@ function tableChips(sel,pick,on){
   });
   $$(sel+' .chip').forEach(function(b){b.setAttribute('aria-pressed',String(on(+b.dataset.v)))});
 }
+/* cada combinación de tablas, tope y forma de responder tiene su propia marca */
+function bestKey(p){return p.tables.slice().sort(function(a,b){return a-b}).join('-')+'|'+p.max+'|'+p.input}
 function renderSetup(){
   var p=store.prefs;
   tableChips('#tableChips',function(t){
@@ -600,8 +605,8 @@ function renderSetup(){
   setPressed('#maxSeg',p.max); setPressed('#modes',p.mode); setPressed('#inputSeg',p.input); setPressed('#countSeg',p.count);
   $('#countWrap').hidden=(p.mode!=='practice');
   $('#startBtn').disabled=!p.tables.length;
-  var best=store.best.timed;
-  $('#bestHint').textContent=(p.mode==='timed'&&best)?('Tu mejor marca: '+best+' aciertos en 60 s.'):'';
+  var best=store.best.by[bestKey(p)];
+  $('#bestHint').textContent=(p.mode!=='timed'||!p.tables.length)?'':best?'Tu mejor marca con estas tablas: '+aciertos(best)+' en 60 s.':'Aún no tienes marca con estas tablas.';
 }
 $('#allBtn').onclick=function(){store.prefs.tables=ALL.slice();save();renderSetup()};
 $('#hardBtn').onclick=function(){store.prefs.tables=[6,7,8,9];save();renderSetup()};
@@ -612,6 +617,7 @@ $$('#modes .mode').forEach(function(b){b.addEventListener('click',function(){sto
 
 /* ─── juego ─── */
 var G=null, timerId=null, advId=null;
+function aciertos(n){return n+(n===1?' acierto':' aciertos')}
 function endGame(){if(G)G.over=true;clearInterval(timerId);clearTimeout(advId)}
 function startGame(opts){
   endGame();
@@ -620,7 +626,7 @@ function startGame(opts){
   if(!pool.length)return;
   G={mode:opts&&opts.mode||p.mode,input:p.input,pool:pool,
      total:(opts&&opts.count)||p.count,asked:0,right:0,streak:0,bestStreak:0,
-     retry:[],misses:{},times:[],cur:null,seen:[],t0:Date.now(),timeLeft:60,over:false};
+     retry:[],misses:{},times:[],cur:null,seen:[],bestKey:bestKey(p),t0:Date.now(),timeLeft:60,over:false};
   if(G.mode==='timed')G.total=Infinity;
   show('game');
   buildInput();
@@ -756,20 +762,20 @@ function finish(){
   G.over=true;clearInterval(timerId);clearTimeout(advId);
   store.sessions++;
   var timed=G.mode==='timed',right=G.right,total=timed?null:G.total;
-  var newBest=false;
-  if(timed&&right>(store.best.timed||0)){store.best.timed=right;newBest=true}
+  var prev=timed&&store.best.by[G.bestKey]||0,newBest=timed&&right>prev;
+  if(newBest){store.best.by[G.bestKey]=right;store.best.timed=Math.max(store.best.timed||0,right)}
   save();flush();
   var avg=G.times.length?Math.round(G.times.reduce(function(a,b){return a+b},0)/G.times.length/100)/10:0;
-  $('#rBig').textContent=timed?(right+' aciertos'):(right+' / '+total);
+  $('#rBig').textContent=timed?aciertos(right):(right+' / '+total);
   var ratio=timed?null:right/total,msg;
-  if(timed)msg=newBest?'¡Nueva mejor marca!':'¡Tiempo!';
+  if(timed)msg=newBest?(prev?'¡Nueva mejor marca con estas tablas!':'¡Primera marca con estas tablas!'):'¡Tiempo!';
   else msg=ratio===1?'¡Sin ningún fallo!':ratio>=.8?'¡Muy bien!':ratio>=.5?'Vas bien, sigue practicando':'Poco a poco: repasa las que fallaste';
   $('#rMsg').textContent=msg;
   var st=$('#rStats');st.innerHTML='';
   function stat(v,l){var d=h('div');d.appendChild(h('b',{text:v}));d.appendChild(document.createTextNode(l));st.appendChild(d)}
   stat(avg?avg+' s':'–','por pregunta');
   stat(String(G.bestStreak),'mejor racha');
-  if(timed&&store.best.timed)stat(String(store.best.timed),'mejor marca');
+  if(timed&&store.best.by[G.bestKey])stat(String(store.best.by[G.bestKey]),'mejor marca con estas tablas');
   var mk=Object.keys(G.misses);
   $('#rMissWrap').hidden=!mk.length;$('#retryBtn').hidden=!mk.length;
   var ul=$('#rMiss');ul.innerHTML='';

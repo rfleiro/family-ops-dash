@@ -383,19 +383,17 @@ function slug(n){
   t=t.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
   return t||'p';
 }
-/* la primera vez, la lista parte de los perfiles de tablas (mismos niños, mismos ids) */
+/* una sola lista de perfiles para todas las apps */
+var PROFILES='tablas/profiles.json';
 function baseProfiles(){
-  return getJSON('mates/profiles.json').then(function(r){
-    if(r)return r;
-    return getJSON('tablas/profiles.json').then(function(t){return {data:{profiles:(t&&t.data.profiles)||[]},sha:null}});
-  });
+  return getJSON(PROFILES).then(function(r){return r||{data:{profiles:[]},sha:null}});
 }
 function loadProfiles(){return baseProfiles().then(function(r){profiles=r.data.profiles||[];return profiles})}
 function updateProfiles(mut,msg,n){
   n=n||0;
   return baseProfiles().then(function(r){
     var list=mut(r.data.profiles?r.data.profiles.slice():[]);
-    return putJSON('mates/profiles.json',{profiles:list},r.sha,msg).then(function(w){
+    return putJSON(PROFILES,{profiles:list},r.sha,msg).then(function(w){
       if(w.status===200||w.status===201){profiles=list;return list}
       if((w.status===409||w.status===422)&&n<2)return updateProfiles(mut,msg,n+1);
       throw new Error('GitHub '+w.status);
@@ -769,7 +767,7 @@ $('#addOk').onclick=doAdd;
 $('#newName').addEventListener('keydown',function(e){if(e.key==='Enter')doAdd()});
 $('#editBtn').onclick=function(){editMode=!editMode;renderWho()};
 function removeProfile(p){
-  if(!confirm('\u00BFQuitar el perfil de '+p.name+' de las hojas de mates y todo su historial? (Su progreso en tablas no se toca.)'))return;
+  if(!confirm('\u00BFQuitar el perfil de '+p.name+'? Desaparece de todas las apps y se borra su historial de mates. Su progreso en las dem\u00E1s apps no se borra.'))return;
   $('#whoMsg').textContent='Quitando\u2026';
   updateProfiles(function(l){return l.filter(function(x){return x.id!==p.id})},'mates: quitar perfil')
     .then(function(){return getJSON(pfile(p.id))})

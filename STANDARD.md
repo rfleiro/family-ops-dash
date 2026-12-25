@@ -32,6 +32,7 @@ Same bar on every page: sticky, 52px, one line (c). From left to right:
 
 - `‹ Inicio` goes to `../`; on a phone only the arrow is left.
 - The title is short enough to be read whole on a phone (c).
+- In games for children who can't read yet, the theme button is hidden during a game.
 - Settings, language and explanations go below the header, not in it.
 - Under it, one line for the saving status.
 

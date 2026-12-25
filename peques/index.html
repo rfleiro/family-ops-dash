@@ -11,11 +11,11 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Juegos Pequerrecho</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23fbfaf4'/><ellipse cx='50' cy='44' rx='24' ry='28' fill='%23d6403b'/><path d='M50 72v20' stroke='%2369738a' stroke-width='4'/></svg>">
-<script src="../shared/theme.js?v=20261225-2021"></script>
+<script src="../shared/theme.js?v=20261225-2031"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/style.css?v=20261225-2021">
+<link rel="stylesheet" href="../shared/style.css?v=20261225-2031">
 <style>
 /* Solo lo propio de los juegos; el resto está en shared/style.css */
 /* más estrecho que el resto: dibujos y respuestas tienen que verse juntos, sin recorrer la pantalla */
@@ -101,8 +101,8 @@ body{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 /* trazar */
 .pad{display:block;margin:0 auto;height:min(64vh,470px);max-width:100%;touch-action:none;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 .pad path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.pad .road{stroke:var(--chip);stroke-width:17}
-.pad .mid{stroke:var(--line-s);stroke-width:1.6;stroke-dasharray:.1 5}
+.pad .road{stroke:var(--line-s);stroke-width:17}
+.pad .mid{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:.1 5}
 .pad .ink{stroke:var(--blue);stroke-width:13}
 .pad .ink.full{stroke:var(--ok)}
 .pad .go-dot{fill:var(--red)}
@@ -140,7 +140,8 @@ body{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   .s5 .drum{grid-column:2;grid-row:1/3;width:104px;height:104px;font-size:54px}
   .s5 .beats{margin:4px 0}
   .s6 .basket,.s6 .shelf{min-height:120px;margin:0 0 6px;gap:5px;padding:6px}
-  .s6 .fruit{width:44px;height:44px;font-size:28px}
+  .s6 .many .fruit{width:50px;height:50px;font-size:31px}
+  .put .prompt{display:none}
   .s6 .num{font-size:40px;margin:0}
   .s6 .pair,.s6 .seq{grid-column:1/-1;margin:4px 0 10px}
   .s6 .pair .opt{min-height:170px;font-size:30px}
@@ -205,7 +206,7 @@ body{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 </div>
 <div class="confetti pic-ok" id="confetti"></div>
 
-<script src="data.js?v=20261225-2021"></script>
+<script src="data.js?v=20261225-2031"></script>
 <script>
 (function(){
 'use strict';
@@ -551,9 +552,10 @@ function g5(){
 function g6(){[put,more,missing][done%3]()}
 function put(){
   var n=fresh('put',range(1,numMax()),self),em='🍎';
-  stage('s6','<div class="prompt">En la cesta</div><div><div class="num">'+n+'</div><div class="basket pic-ok" id="basket"></div></div><div><div class="shelf pic-ok" id="shelf"></div><button class="go ready" id="ready" aria-label="Ya está"><svg width="30" height="30" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>');
-  var basket=$('#basket'),shelf=$('#shelf');
-  range(1,Math.min(12,n+3)).forEach(function(){
+  stage('s6 put','<div class="prompt">En la cesta</div><div><div class="num">'+n+'</div><div class="basket pic-ok" id="basket"></div></div><div><div class="shelf pic-ok" id="shelf"></div><button class="go ready" id="ready" aria-label="Ya está"><svg width="30" height="30" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>');
+  var basket=$('#basket'),shelf=$('#shelf'),total=Math.min(12,n+3);
+  if(total>8){basket.classList.add('many');shelf.classList.add('many')}
+  range(1,total).forEach(function(){
     var b=h('button',{'class':'fruit','aria-label':'manzana'},em);
     b.onclick=function(){
       if(busy)return;

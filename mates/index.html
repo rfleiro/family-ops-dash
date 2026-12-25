@@ -89,10 +89,14 @@ button{font:inherit;color:inherit}
 .vr .o{position:absolute;left:0;color:#d6403b}
 .vr.ln{border-bottom:2px solid #1b2a41;padding-bottom:2px;margin-bottom:2px}
 .vans{text-align:right;min-height:1.8em;color:transparent}
-.dv{display:grid;grid-template-columns:auto auto;font:700 clamp(16px,3.8vw,22px) var(--num);font-variant-numeric:tabular-nums}
+.dv{display:grid;flex:none;grid-template-columns:auto auto;font:700 clamp(16px,3.8vw,22px) var(--num);font-variant-numeric:tabular-nums}
 .dd{grid-row:1/3;text-align:right;padding:0 .5em 1.6em 0;border-right:2px solid #1b2a41;min-width:2ch}
 .ds{padding:0 .8em 0 .5em;border-bottom:2px solid #1b2a41;min-width:2.6ch}
 .dq{padding:.2em .5em;min-height:1.8em;color:transparent}
+.g-col5 .dv{margin-top:14px}
+.g-col5 .dd{padding-right:.3em}
+.g-col5 .ds{padding:0 .3em}
+.g-col5 .dq{padding:.2em .3em}
 .sheet.sol .bl,.sheet.sol .vans,.sheet.sol .dq{color:#1f4fd1}
 .sheet.sol .bl{border-color:#1f4fd1}
 .foot{margin-top:18px;font-size:12px;color:var(--muted)}
@@ -133,6 +137,7 @@ button{font:inherit;color:inherit}
   .g-col4{grid-template-columns:repeat(4,1fr)!important}
   .g-col5{grid-template-columns:repeat(5,1fr)!important}
   .g-line .cell,.g-line2 .cell{height:21mm;min-height:0}
+  .g-line2.tight .cell{height:15mm}
   .g-col4 .cell,.g-col5 .cell{height:40mm;min-height:0}
   .eq{font-size:15pt}
   .v,.dv{font-size:16pt}
@@ -333,7 +338,7 @@ function normalize(x){
     if([12,20,30].indexOf(q.n)>=0)d.prefs.n=q.n;
     if(q.fmt==='line'||q.fmt==='col')d.prefs.fmt=q.fmt;
     if(q.carry==='any'||q.carry==='no'||q.carry==='yes')d.prefs.carry=q.carry;
-    d.sheets=Array.isArray(x.sheets)?x.sheets:[];
+    d.sheets=(Array.isArray(x.sheets)?x.sheets:[]).filter(function(s){return s&&typeof s.id==='string'&&typeof s.ts==='number'&&typeof s.o==='string'&&typeof s.n==='number'&&LVNAME[s.l]});
   }
   return d;
 }
@@ -346,7 +351,7 @@ function mergeData(remote,local){
 }
 var P=defPrefs(),store=defaults();
 var conn=rj(LSC),profiles=[],active=null,remoteSha=null;
-var dirty=false,ver=0,saving=false,flushT=null,editMode=false;
+var dirty=false,ver=0,saving=null,flushT=null,editMode=false;
 var curSheet={id:'',logged:false};
 
 function h(tag,attrs,kids){var e=document.createElement(tag);for(var k in (attrs||{})){if(k==='text')e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){e.appendChild(c)});return e}
@@ -355,9 +360,10 @@ function b64d(t){return decodeURIComponent(escape(atob(t.replace(/\n/g,''))))}
 function api(method,path,body){
   var opt={method:method,cache:'no-store',headers:{'Authorization':'Bearer '+conn.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}};
   if(body){opt.body=JSON.stringify(body);if(opt.body.length<60000)opt.keepalive=true}
+  var ac=new AbortController(),to=setTimeout(function(){ac.abort()},20000);opt.signal=ac.signal;
   return fetch('https://api.github.com/repos/'+conn.repo+'/contents/'+path,opt).then(function(r){
     return r.text().then(function(tx){var j={};try{j=JSON.parse(tx)}catch(e){}return {status:r.status,json:j}});
-  });
+  }).finally(function(){clearTimeout(to)});
 }
 function getJSON(path){
   return api('GET',path).then(function(r){
@@ -377,19 +383,17 @@ function slug(n){
   t=t.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
   return t||'p';
 }
-/* la primera vez, la lista parte de los perfiles de tablas (mismos niños, mismos ids) */
+/* una sola lista de perfiles para todas las apps */
+var PROFILES='tablas/profiles.json';
 function baseProfiles(){
-  return getJSON('mates/profiles.json').then(function(r){
-    if(r)return r;
-    return getJSON('tablas/profiles.json').then(function(t){return {data:{profiles:(t&&t.data.profiles)||[]},sha:null}});
-  });
+  return getJSON(PROFILES).then(function(r){return r||{data:{profiles:[]},sha:null}});
 }
 function loadProfiles(){return baseProfiles().then(function(r){profiles=r.data.profiles||[];return profiles})}
 function updateProfiles(mut,msg,n){
   n=n||0;
   return baseProfiles().then(function(r){
     var list=mut(r.data.profiles?r.data.profiles.slice():[]);
-    return putJSON('mates/profiles.json',{profiles:list},r.sha,msg).then(function(w){
+    return putJSON(PROFILES,{profiles:list},r.sha,msg).then(function(w){
       if(w.status===200||w.status===201){profiles=list;return list}
       if((w.status===409||w.status===422)&&n<2)return updateProfiles(mut,msg,n+1);
       throw new Error('GitHub '+w.status);
@@ -410,8 +414,9 @@ function save(){
 }
 function flush(){
   clearTimeout(flushT);flushT=null;
-  if(!active||active==='guest'||!conn||!dirty||saving)return Promise.resolve();
-  saving=true;setSync('saving');
+  if(saving)return saving; /* quien cambia de perfil espera a que acabe este guardado */
+  if(!active||active==='guest'||!conn||!dirty)return Promise.resolve();
+  setSync('saving');
   var me=active,path=pfile(me.id);
   function attempt(n){
     var v=ver;
@@ -431,7 +436,8 @@ function flush(){
       throw new Error('HTTP '+r.status);
     });
   }
-  return attempt(0).then(function(){saving=false},function(){saving=false;setSync('error');if(!flushT)flushT=setTimeout(flush,30000)});
+  saving=attempt(0).then(function(){saving=null},function(){saving=null;setSync('error');if(!flushT)flushT=setTimeout(flush,30000)});
+  return saving;
 }
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush()});
 window.addEventListener('pagehide',function(){flush()});
@@ -473,18 +479,20 @@ function make(){
   var seq=[];
   for(var i=0;i<P.n;i++)seq.push(P.ops[i%P.ops.length]);
   shuffle(seq);
+  /* 7×8 y 8×7 cuentan como repetidas: en columna se ven iguales */
+  function key(x){var c=x.op==='+'||x.op==='*';return x.op+(c?Math.min(x.a,x.b)+'_'+Math.max(x.a,x.b):x.a+'_'+x.b)}
   var seen={},out=[];
   seq.forEach(function(op){
     var it,t=0,ok;
     do{
       it=one(op,P.level);t++;
-      ok=!seen[op+it.a+'_'+it.b];
+      ok=!seen[key(it)];
       if(ok&&P.carry!=='any'&&(op==='+'||op==='-')){
         var c=op==='+'?carryAdd(it.a,it.b):borrow(it.a,it.b);
         ok=((P.carry==='yes')===c);
       }
     }while(!ok&&t<400);
-    seen[op+it.a+'_'+it.b]=1;
+    seen[key(it)]=1;
     out.push(it);
   });
   items=out;
@@ -494,26 +502,28 @@ function make(){
 /* ─── pantalla ─── */
 function opsLabel(){return P.ops.map(function(o){return OPNAME[o]}).join(', ')}
 function render(){
-  var cols=P.fmt==='line'?(P.level===4?'g-line2':'g-line'):(P.n>20?'g-col5':'g-col4');
-  var h='<div class="sh"><b>Hoja de mates</b><span>'+LVNAME[P.level]+' \u00B7 '+opsLabel()+'</span></div>'
+  var cols=P.fmt==='line'?(P.level===4?(P.n>20?'g-line2 tight':'g-line2'):'g-line'):(P.n>20?'g-col5':'g-col4');
+  /* las respuestas solo entran en la página si se piden: ocultas con color se podían copiar y salían en el PDF del navegador */
+  var sol=$('#solChk').checked;
+  var h='<div class="sh"><b>Hoja de mates'+(sol?' - soluciones':'')+'</b><span>'+LVNAME[P.level]+' \u00B7 '+opsLabel()+'</span></div>'
     +'<div class="nm"><span>Nombre:'+(active&&active!=='guest'?'<b>'+active.name.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b>':'<i></i>')+'</span><span>Fecha:<i class="s"></i></span><span>Aciertos:<i class="s"></i> / '+items.length+'</span></div>'
     +'<div class="grid '+cols+'">';
   items.forEach(function(it,i){
     h+='<div class="cell"><span class="n">'+(i+1)+')</span>';
     if(P.fmt==='line'){
-      h+='<span class="eq">'+it.a+' <span class="o">'+SYM[it.op]+'</span> '+it.b+' =<span class="bl">'+it.r+'</span></span>';
+      h+='<span class="eq">'+it.a+' <span class="o">'+SYM[it.op]+'</span> '+it.b+' =<span class="bl">'+(sol?it.r:'&nbsp;')+'</span></span>';
     }else if(it.op==='/'){
-      h+='<div class="dv"><div class="dd">'+it.a+'</div><div class="ds">'+it.b+'</div><div class="dq">'+it.r+'</div></div>';
+      h+='<div class="dv"><div class="dd">'+it.a+'</div><div class="ds">'+it.b+'</div><div class="dq">'+(sol?it.r:'')+'</div></div>';
     }else{
       var top=it.a,bot=it.b;
       if(it.op==='*'&&top<bot){top=it.b;bot=it.a}
-      h+='<div class="v"><div class="vr">'+top+'</div><div class="vr ln"><span class="o">'+SYM[it.op]+'</span>'+bot+'</div><div class="vans">'+it.r+'</div></div>';
+      h+='<div class="v"><div class="vr">'+top+'</div><div class="vr ln"><span class="o">'+SYM[it.op]+'</span>'+bot+'</div><div class="vans">'+(sol?it.r:'')+'</div></div>';
     }
     h+='</div>';
   });
   h+='</div>';
   $('#sheet').innerHTML=h;
-  $('#sheet').classList.toggle('sol',$('#solChk').checked);
+  $('#sheet').classList.toggle('sol',sol);
 }
 function syncUI(){
   document.querySelectorAll('#ops .chip').forEach(function(b){b.setAttribute('aria-pressed',P.ops.indexOf(b.dataset.op)>=0)});
@@ -543,7 +553,7 @@ document.querySelectorAll('[data-seg]').forEach(function(sg){
   });
 });
 $('#newBtn').onclick=function(){make();render()};
-$('#solChk').onchange=function(){$('#sheet').classList.toggle('sol',this.checked)};
+$('#solChk').onchange=render;
 $('#printBtn').onclick=function(){logSheet();window.print()};
 
 /* ─── PDF (1 página A4) ─── */
@@ -718,7 +728,9 @@ function guest(){
 $('#cGuest').onclick=guest;
 $('#guestBtn').onclick=guest;
 $('#discBtn').onclick=function(){
-  if(!confirm('\u00BFDesconectar este navegador? Los datos siguen guardados en tu repositorio. Tambi\u00E9n se desconecta tablas.'))return;
+  var pend=false;
+  try{pend=Object.keys(localStorage).some(function(k){var c=k.indexOf(LSK)===0&&rj(k);return !!(c&&c.dirty)})}catch(e){}
+  if(!confirm((pend?'Hay cambios de mates sin guardar en el repositorio y se perder\u00E1n. ':'')+'\u00BFDesconectar este navegador? Los datos '+(pend?'ya guardados siguen':'siguen guardados')+' en tu repositorio. Tambi\u00E9n se desconecta tablas.'))return;
   try{
     Object.keys(localStorage).forEach(function(k){if(k.indexOf(LSK)===0)localStorage.removeItem(k)});
     localStorage.removeItem(LSC);localStorage.removeItem(LSL);localStorage.removeItem('peques:name');
@@ -755,7 +767,7 @@ $('#addOk').onclick=doAdd;
 $('#newName').addEventListener('keydown',function(e){if(e.key==='Enter')doAdd()});
 $('#editBtn').onclick=function(){editMode=!editMode;renderWho()};
 function removeProfile(p){
-  if(!confirm('\u00BFQuitar el perfil de '+p.name+' de las hojas de mates y todo su historial? (Su progreso en tablas no se toca.)'))return;
+  if(!confirm('\u00BFQuitar el perfil de '+p.name+'? Desaparece de todas las apps y se borra su historial de mates. Su progreso en las dem\u00E1s apps no se borra.'))return;
   $('#whoMsg').textContent='Quitando\u2026';
   updateProfiles(function(l){return l.filter(function(x){return x.id!==p.id})},'mates: quitar perfil')
     .then(function(){return getJSON(pfile(p.id))})
@@ -784,8 +796,10 @@ function begin(p){
   setSync(dirty?'dirty':'ok');
 }
 $('#whoChip').onclick=function(){
-  flush().then(function(){
-    active=null;editMode=false;
+  var chip=this;if(chip.disabled)return;
+  chip.disabled=true;
+  (saving?flush().then(flush):flush()).then(function(){
+    chip.disabled=false;active=null;editMode=false;
     if(!conn){show('connect');return}
     show('who');renderWho();
   });

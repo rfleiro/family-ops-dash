@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Juegos">
+<meta name="apple-mobile-web-app-title" content="Juegos Pequerrecho">
 <meta name="robots" content="noindex, nofollow">
-<title>Juegos</title>
+<title>Juegos Pequerrecho</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23fbfaf4'/><ellipse cx='50' cy='44' rx='24' ry='28' fill='%23d6403b'/><path d='M50 72v20' stroke='%2369738a' stroke-width='4'/></svg>">
 <script>(function(){try{var t=localStorage.getItem('dash:theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);}catch(e){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -190,13 +190,33 @@ header.hdr{position:sticky;top:0;z-index:10;display:block;margin:0;padding:env(s
 .end .game-btn{border-radius:var(--r);padding:12px 24px;font-size:22px}
 .end .game-btn.g1{background:var(--card);color:var(--ink)}
 .end .game-btn.g2{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
+
+/* título largo en pantallas estrechas */
+@media(max-width:420px){.hdr h1{white-space:normal;font-size:18px;line-height:1.05}}
+/* sin animaciones: los globos se quedan quietos a la vista */
+@media (prefers-reduced-motion:reduce){.balloon{bottom:auto;top:var(--y)}}
+/* móvil apaisado: dibujos a la izquierda y respuestas a la derecha, sin desplazarse */
+@media (orientation:landscape) and (max-height:500px){
+  .hdr-in{height:48px}
+  #v-play .dots{margin:-6px 0 4px}
+  .sky{height:calc(100vh - 110px);min-height:200px}
+  .s1,.s2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:16px;align-items:center}
+  .s1 .prompt{grid-column:1/-1;margin:0 0 8px;font-size:24px}
+  .s1 .items{margin:0;gap:8px;min-height:0;align-content:center}
+  .s1 .it{width:58px;height:58px;font-size:38px}
+  .s1 .say-hint{display:none}
+  .s2 .pic{font-size:100px}
+  .s2 .word{margin:0;font-size:36px}
+  .s2 .opts{grid-column:2;grid-row:1/3}
+  .opt{font-size:52px}
+}
 </style>
 </head>
 <body>
 <header class="hdr"><div class="hdr-in">
     <a class="back" id="hubLink" href="../">‹<span class="bt"> dashboards</span></a>
     <button class="ib" id="menuBtn" aria-label="Menú" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 7.5L8 2.5l6 5M3.5 6.5V13h3.5V9.5h2V13h3.5V6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h1 id="title">Juegos</h1>
+    <h1 id="title">Juegos Pequerrecho</h1>
     <div class="stars" aria-label="Estrellas"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 1.6l1.9 4.1 4.4.5-3.3 3 .9 4.4L8 11.4l-3.9 2.2.9-4.4-3.3-3 4.4-.5L8 1.6z" fill="currentColor"/></svg><span id="starN">0</span></div>
     <button class="ib" id="sayBtn" aria-label="Repetir" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 6v4h3l4 3V3L5 6H2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M11.5 5.5a3.5 3.5 0 010 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
     <button class="ib" id="themeBtn" aria-label="Cambiar tema" title="Tema">◐</button>
@@ -205,7 +225,7 @@ header.hdr{position:sticky;top:0;z-index:10;display:block;margin:0;padding:env(s
 
   <!-- MENÚ -->
   <section id="v-menu">
-    <button class="game-btn g1" data-game="1"><span class="e">🍎</span><span>Cuenta y toca<small>Contar del 1 al 10</small></span></button>
+    <button class="game-btn g1" data-game="1"><span class="e">🍎</span><span>Cuenta y toca<small>Cuenta los dibujos</small></span></button>
     <button class="game-btn g2" data-game="2"><span class="e">🔤</span><span>¿Con qué letra?<small>Letras y dibujos</small></span></button>
     <button class="game-btn g3" data-game="3"><span class="e">🎈</span><span>Globos<small>Toca la letra o el número</small></span></button>
 
@@ -254,7 +274,7 @@ var PICS=[
  ['A','avi\u00F3n','\u2708\uFE0F'],['A','\u00E1rbol','\uD83C\uDF33'],['B','barco','\u26F5'],['B','ballena','\uD83D\uDC33'],
  ['C','casa','\uD83C\uDFE0'],['C','caballo','\uD83D\uDC34'],['D','diente','\uD83E\uDDB7'],['D','dado','\uD83C\uDFB2'],
  ['E','elefante','\uD83D\uDC18'],['F','flor','\uD83C\uDF38'],['F','foca','\uD83E\uDDAD'],
- ['G','gato','\uD83D\uDC31'],['G','globo','\uD83C\uDF88'],['I','isla','\uD83C\uDFDD\uFE0F'],['I','iguana','\uD83E\uDD8E'],
+ ['G','gato','\uD83D\uDC31'],['G','globo','\uD83C\uDF88'],['I','isla','\uD83C\uDFDD\uFE0F'],['I','im\u00E1n','\uD83E\uDDF2'],
  ['L','luna','\uD83C\uDF19'],['L','le\u00F3n','\uD83E\uDD81'],['M','mano','\u270B'],['M','mariposa','\uD83E\uDD8B'],
  ['N','nube','\u2601\uFE0F'],['N','naranja','\uD83C\uDF4A'],['O','oso','\uD83D\uDC3B'],['O','ojo','\uD83D\uDC41\uFE0F'],
  ['P','perro','\uD83D\uDC36'],['P','pato','\uD83E\uDD86'],['R','rat\u00F3n','\uD83D\uDC2D'],['R','rana','\uD83D\uDC38'],
@@ -267,9 +287,18 @@ var COLORS=['#d6403b','#1f4fd1','#1f8a4c','#c27a0e','#7a4fd1','#0e8fa8'];
 /* ─── ajustes y estrellas (solo en este dispositivo) ─── */
 var PREF={max:5,letters:'name',balloons:'letters',sound:1};
 var stars=0;
-try{/* claves antiguas: otras que acaben igual */
-  ['prefs','stars'].forEach(function(s){if(localStorage.getItem('peques:'+s)!==null)return;Object.keys(localStorage).forEach(function(k){if(k.slice(-s.length-1)===':'+s)localStorage.setItem('peques:'+s,localStorage.getItem(k))})});
-  var sv=JSON.parse(localStorage.getItem('peques:prefs')||'null');if(sv)for(var k in PREF)if(sv[k]!==undefined)PREF[k]=sv[k];stars=parseInt(localStorage.getItem('peques:stars')||'0',10)||0}catch(e){}
+var VALID={max:[5,10],letters:['name','all'],balloons:['letters','numbers'],sound:[0,1]};
+function readPrefs(key){try{var o=JSON.parse(localStorage.getItem(key)||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
+try{
+  /* clave antigua de esta misma app: se reconoce por su ajuste "balloons"; las de otras apps no se tocan */
+  if(localStorage.getItem('peques:prefs')===null&&localStorage.getItem('peques:stars')===null)Object.keys(localStorage).forEach(function(k){
+    var o=/:prefs$/.test(k)&&readPrefs(k);if(!o||!('balloons' in o))return;
+    localStorage.setItem('peques:prefs',localStorage.getItem(k));
+    var st=localStorage.getItem(k.replace(/prefs$/,'stars'));if(st!==null)localStorage.setItem('peques:stars',st);
+  });
+  var sv=readPrefs('peques:prefs');if(sv)for(var k in PREF)if(VALID[k].indexOf(sv[k])>=0)PREF[k]=sv[k];
+  stars=Math.max(0,parseInt(localStorage.getItem('peques:stars')||'0',10)||0);
+}catch(e){}
 function savePref(){try{localStorage.setItem('peques:prefs',JSON.stringify(PREF))}catch(e){}}
 function setStars(n){stars=n;$('#starN').textContent=n;try{localStorage.setItem('peques:stars',String(n))}catch(e){}}
 setStars(stars);
@@ -282,8 +311,6 @@ function nameLetters(){
 }
 function setName(n){
   NAME=typeof n==='string'?n.trim().slice(0,24):'';
-  $('#title').textContent=NAME||'Juegos';
-  document.title=NAME?'Juegos de '+NAME:'Juegos';
   $('#endTitle').textContent=NAME?'\u00A1Muy bien, '+NAME+'!':'\u00A1Muy bien!';
   var l=nameLetters();$('#nameBtn').textContent=l.join(' ');$('#nameBtn').hidden=!l.length;
   syncPrefs();
@@ -314,20 +341,23 @@ loadName();
 var voice=null,lastSay='';
 function pickVoice(){
   if(!window.speechSynthesis)return;
-  var vs=speechSynthesis.getVoices()||[];
-  voice=vs.filter(function(v){return /^es[-_]ES/i.test(v.lang)})[0]||vs.filter(function(v){return /^es/i.test(v.lang)})[0]||null;
+  var vs=(speechSynthesis.getVoices()||[]).filter(function(v){return /^es([-_]|$)/i.test(v.lang)});
+  /* Apple incluye voces robóticas en español; se usan solo si no hay otra */
+  function score(v){return (/^es[-_]ES/i.test(v.lang)?2:0)+(/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(v.name||'')?0:4)}
+  voice=vs.sort(function(a,b){return score(b)-score(a)})[0]||null;
 }
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(text,remember){
+function say(text,remember,after){
   if(remember!==false)lastSay=text;
-  if(!PREF.sound||!window.speechSynthesis)return;
+  if(!PREF.sound||!window.speechSynthesis){if(after)after();return}
   try{
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(text);
     u.lang=voice?voice.lang:'es-ES';if(voice)u.voice=voice;
     u.rate=.85;u.pitch=1.1;
+    if(after)u.onend=u.onerror=after;
     speechSynthesis.speak(u);
-  }catch(e){}
+  }catch(e){if(after)after()}
 }
 var AC=null;
 function tone(f,t0,d,type,vol){
@@ -363,14 +393,14 @@ function confetti(n){
 }
 
 /* ─── navegación ─── */
-var game=0,done=0,busy=false,timer=null;
+var game=0,done=0,busy=false,timer=null,turn=0;
 function view(v){
   ['menu','play','end'].forEach(function(n){$('#v-'+n).hidden=(n!==v)});
   $('#menuBtn').hidden=(v==='menu');$('#hubLink').hidden=(v!=='menu');
-  $('#sayBtn').hidden=(v!=='play');
+  $('#sayBtn').hidden=(v!=='play');$('#themeBtn').hidden=(v==='play');
   window.scrollTo(0,0);
 }
-function toMenu(){clearTimeout(timer);if(window.speechSynthesis)speechSynthesis.cancel();game=0;view('menu')}
+function toMenu(){clearTimeout(timer);turn++;if(window.speechSynthesis)speechSynthesis.cancel();game=0;view('menu')}
 $('#menuBtn').onclick=toMenu;$('#endMenuBtn').onclick=toMenu;
 $('#againBtn').onclick=function(){start(game)};
 $$('.game-btn[data-game]').forEach(function(b){b.onclick=function(){start(parseInt(b.dataset.game,10))}});
@@ -378,15 +408,23 @@ function dots(){
   var d=$('#dots');d.innerHTML='';
   for(var i=0;i<ROUND;i++){var e=h('i',{'class':i<done?'on':''},i<done?'\u2B50':'');d.appendChild(e)}
 }
-function start(g){game=g;done=0;busy=false;clearTimeout(timer);view('play');dots();next()}
+function start(g){game=g;done=0;busy=false;turn++;clearTimeout(timer);view('play');dots();next()}
 function next(){
   busy=false;
   if(game===1)g1();else if(game===2)g2();else if(game===3)g3();
 }
-function correct(){
+/* pasa al siguiente cuando acaba la frase (mínimo 1,5 s; máximo 7 s si el navegador no avisa) */
+function correct(text){
   busy=true;sfx('ok');setStars(stars+1);done++;dots();
-  if(done>=ROUND)timer=setTimeout(finish,1700);else timer=setTimeout(next,1800);
+  var id=++turn,t0=Date.now();
+  function go(){if(id!==turn)return;turn++;clearTimeout(timer);if(done>=ROUND)finish();else next()}
+  timer=setTimeout(go,7000);
+  say(text,false,function(){if(id!==turn)return;clearTimeout(timer);timer=setTimeout(go,Math.max(400,1500-(Date.now()-t0)))});
 }
+/* elige sin repetir lo que acaba de salir */
+var last={};
+function fresh(kind,a){var b=a.filter(function(x){return x!==last[kind]});return last[kind]=pick(b.length?b:a)}
+function stage(cls,html){var st=$('#stage');st.className=cls;st.innerHTML=html}
 function finish(){
   view('end');sfx('win');confetti(40);
   say('\u00A1Muy bien'+(NAME?', '+NAME:'')+'! \u00A1Has ganado cinco estrellas!',false);
@@ -394,8 +432,9 @@ function finish(){
 
 /* ─── juego 1: cuenta y toca ─── */
 function g1(){
-  var max=PREF.max,n=R(1,max),em=pick(ITEMS),counted=0,st=$('#stage');
-  st.innerHTML='<div class="prompt">\u00BFCu\u00E1ntos hay?</div><div class="items" id="items"></div><div class="opts" id="opts"></div><div class="say-hint">Toca cada dibujo para contar</div>';
+  var max=PREF.max,all=[];for(var a=1;a<=max;a++)all.push(a);
+  var n=fresh('n',all),em=pick(ITEMS),counted=0;
+  stage('s1','<div class="prompt">\u00BFCu\u00E1ntos hay?</div><div class="items" id="items"></div><div class="opts" id="opts"></div><div class="say-hint">Toca cada dibujo para contar</div>');
   var items=$('#items');
   for(var i=0;i<n;i++){
     var b=h('button',{'class':'it','aria-label':em},em);
@@ -415,9 +454,10 @@ function g1(){
       if(busy)return;
       if(v===n){
         b.classList.add('ok');$('#opts').classList.add('done');
-        say('\u00A1Muy bien! Hay '+WORDS[n]+'.',false);correct();
+        correct('\u00A1Muy bien! Hay '+WORDS[n]+'.');
       }else{
         b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('no');
+        counted=0;items.querySelectorAll('.it.on').forEach(function(x){x.classList.remove('on')});
         say('Cuenta otra vez. \u00A1T\u00FA puedes!',false);
       }
     };
@@ -427,16 +467,15 @@ function g1(){
 }
 
 /* ─── juego 2: ¿con qué letra empieza? ─── */
-var lastWord='';
+/* la B y la V suenan igual: nunca se ofrecen juntas */
+var SAME={B:'V',V:'B'};
 function letterPool(){var n=nameLetters();return PREF.letters==='name'&&n.length?n:Object.keys(LN)}
 function g2(){
   var pool=letterPool();
-  var cands=PICS.filter(function(p){return pool.indexOf(p[0])>=0&&p[1]!==lastWord});
-  var p=pick(cands),L=p[0],word=p[1];lastWord=word;
-  var st=$('#stage');
-  st.innerHTML='<div class="pic">'+p[2]+'</div><div class="word" id="word">'+word+'</div><div class="opts" id="opts"></div>';
+  var p=fresh('pic',PICS.filter(function(p){return pool.indexOf(p[0])>=0})),L=p[0],word=p[1];
+  stage('s2','<div class="pic">'+p[2]+'</div><div class="word" id="word">'+word+'</div><div class="opts" id="opts"></div>');
   var opts=[L];
-  shuffle(pool.filter(function(x){return x!==L})).slice(0,2).forEach(function(x){opts.push(x)});
+  shuffle(pool.filter(function(x){return x!==L&&x!==SAME[L]})).slice(0,2).forEach(function(x){opts.push(x)});
   shuffle(opts).forEach(function(l){
     var b=h('button',{'class':'opt','aria-label':LN[l]},l);
     b.onclick=function(){
@@ -444,7 +483,7 @@ function g2(){
       if(l===L){
         b.classList.add('ok');$('#opts').classList.add('done');
         $('#word').innerHTML='<b>'+word.charAt(0)+'</b>'+word.slice(1);
-        say(word+' empieza por la '+LN[L]+'. \u00A1Muy bien!',false);correct();
+        correct(word+' empieza por la '+LN[L]+'. \u00A1Muy bien!');
       }else{
         b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('no');
         say('Esa es la '+LN[l]+'. \u00A1Prueba otra vez!',false);
@@ -459,17 +498,17 @@ function g2(){
 function g3(){
   var nums=PREF.balloons==='numbers';
   var pool=nums?(function(){var a=[];for(var i=1;i<=PREF.max;i++)a.push(String(i));return a})():letterPool();
-  var st=$('#stage');
-  var count=Math.min(st.clientWidth<430?4:5,pool.length);
-  var labels=shuffle(pool).slice(0,count),target=pick(labels);
-  st.innerHTML='<div class="sky" id="sky"><div class="target"><span>Toca '+(nums?'el':'la')+' <b>'+target+'</b></span></div></div>';
+  var count=Math.min($('#stage').clientWidth<430?4:5,pool.length);
+  var target=fresh('balloon',pool);
+  var labels=shuffle([target].concat(shuffle(pool.filter(function(x){return x!==target})).slice(0,count-1)));
+  stage('s3','<div class="sky" id="sky"><div class="target"><span>Toca '+(nums?'el':'la')+' <b>'+target+'</b></span></div></div>');
   var sky=$('#sky'),H=sky.clientHeight||420;
   sky.style.setProperty('--h',H+'px');
   var cols=shuffle(COLORS);
   labels.forEach(function(lb,i){
     var b=h('button',{'class':'balloon','aria-label':nums?WORDS[parseInt(lb,10)]:LN[lb]});
     var left=2+i*(94/count)+R(0,2);
-    b.style.left=left+'%';
+    b.style.left=left+'%';b.style.setProperty('--y',(i%2?56:28)+'%');
     b.style.animationDuration=R(11,16)+'s';
     b.style.animationDelay='-'+(i*(13/count)+Math.random()*2).toFixed(1)+'s';
     var bb=h('span',{'class':'bb',text:lb});bb.style.background=cols[i%cols.length];
@@ -478,7 +517,7 @@ function g3(){
       if(busy)return;
       if(lb===target){
         bb.classList.add('pop');sfx('pop');
-        say('\u00A1Muy bien!',false);correct();
+        correct('\u00A1Muy bien!');
       }else{
         bb.classList.remove('wig');void bb.offsetWidth;bb.classList.add('wig');sfx('no');
         say((nums?'Ese es el ':'Esa es la ')+(nums?WORDS[parseInt(lb,10)]:LN[lb])+'. Busca '+(nums?'el ':'la ')+(nums?WORDS[parseInt(target,10)]:LN[target])+'.',false);
@@ -488,6 +527,8 @@ function g3(){
   });
   say('Toca '+(nums?'el n\u00FAmero ':'la letra ')+(nums?WORDS[parseInt(target,10)]:LN[target]));
 }
+
+window.addEventListener('resize',function(){var s=$('#sky');if(s)s.style.setProperty('--h',s.clientHeight+'px')});
 
 /* ─── tema (comparte la preferencia del hub) ─── */
 var CYCLE=['auto','light','dark'];

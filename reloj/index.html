@@ -205,6 +205,15 @@ header.hdr{position:sticky;top:0;z-index:10;display:block;margin:0;padding:env(s
 .mcard.done .mfront{border-color:var(--ok);border-width:2px}
 .result h2{font:600 24px var(--num);margin:6px 0}
 
+/* phones: keep the clock and the answers on one screen */
+@media(max-width:520px){
+  #levels{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+  #levels::-webkit-scrollbar{display:none}
+  #levels .chip{flex-shrink:0}
+  .tabs{margin-bottom:10px}
+  .clock-wrap{width:min(78vw,34vh);width:min(78vw,34svh);min-width:180px}
+}
+
 html .fam-card{border-radius:var(--r);padding:18px}
 html .fam-card h2{font:600 18px var(--num)}
 html .fam-card input{border-radius:var(--rs);font:500 16px var(--txt)}
@@ -230,6 +239,7 @@ html .fam-chip{border-radius:var(--rs);padding:2px 10px 2px 3px;font:600 13px va
   <nav class="tabs" id="tabs" role="tablist" aria-label="Juegos"></nav>
   <div class="levels" id="levels"></div>
   <main id="view"></main>
+  <div class="levels" id="prefs"></div>
 </div>
 <script src="../shared/profiles.js"></script>
 <script>
@@ -278,14 +288,15 @@ function period(t){
   if(S.lang==="en"){
     if(d===720)return {icon:"",label:"Noon",suf:""};
     if(d===0)return {icon:"",label:"Midnight",suf:""};
-    if(d>=300&&d<720)return {icon:"",label:"In the morning",suf:" in the morning"};
+    if(d>=60&&d<720)return {icon:"",label:"In the morning",suf:" in the morning"};
     if(d>720&&d<1080)return {icon:"",label:"In the afternoon",suf:" in the afternoon"};
     if(d>=1080&&d<1260)return {icon:"",label:"In the evening",suf:" in the evening"};
     return {icon:"",label:"At night",suf:" at night"};
   }
   if(d===720)return {icon:"",label:"Mediodía",suf:" del mediodía"};
   if(d===0)return {icon:"",label:"Medianoche",suf:" de la noche"};
-  if(d>=360&&d<720)return {icon:"",label:"Por la mañana",suf:" de la mañana"};
+  if(d<360)return {icon:"",label:"De madrugada",suf:" de la madrugada"};
+  if(d<720)return {icon:"",label:"Por la mañana",suf:" de la mañana"};
   if(d>720&&d<1200)return {icon:"",label:"Por la tarde",suf:" de la tarde"};
   return {icon:"",label:"Por la noche",suf:" de la noche"};
 }
@@ -294,6 +305,7 @@ function minWord(m){
   if(m===15)return "cuarto";
   if(m===30)return "media";
   if(m===1)return "un minuto";
+  if(m===21)return "veintiún minutos";
   return m%5===0?W[m]:W[m]+" minutos";
 }
 var EW=["","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty","twenty-one","twenty-two","twenty-three","twenty-four","twenty-five","twenty-six","twenty-seven","twenty-eight","twenty-nine"];
@@ -363,6 +375,7 @@ function beep(freqs){
   if(MUTE)return;
   try{
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state!=="running")actx.resume();
     freqs.forEach(function(f,i){
       var o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+i*0.13;
       o.type="sine"; o.frequency.value=f; o.connect(g); g.connect(actx.destination);
@@ -510,8 +523,8 @@ var RULES={
       '<li>The 3 is <b>a quarter past</b>, the 6 is <b>half past</b> and the 9 is <b>a quarter to</b>.</li>']
 };
 var PERIODS={
-  es:[['Mañana','de 6:00 a 11:59'],['Tarde','de 12:00 a 19:59'],['Noche','de 20:00 a 5:59']],
-  en:[['Morning','5:00–11:59'],['Afternoon','12:00–17:59'],['Evening','18:00–20:59'],['Night','21:00–4:59']]
+  es:[['Madrugada','de 0:00 a 5:59'],['Mañana','de 6:00 a 11:59'],['Tarde','de 12:00 a 19:59'],['Noche','de 20:00 a 23:59']],
+  en:[['Morning','1:00–11:59'],['Afternoon','12:00–17:59'],['Evening','18:00–20:59'],['Night','21:00–0:59']]
 };
 var DAYTXT={
   es:'Después de las 12:00 el reloj de 24 horas sigue contando: 13, 14, 15… Para saber la hora del reloj de agujas, <b>resta 12</b>: las 15:00 son las 3 de la tarde.',
@@ -537,16 +550,20 @@ function renderTabs(){
 }
 function renderLevels(){
   var inLearn=(mode==="learn");
-  $("#levels").innerHTML=
-    (inLearn?'':'<small>'+T("Nivel")+'</small>'+[1,2,3,4,5].map(function(i){
+  $("#levels").hidden=inLearn;
+  $("#levels").innerHTML='<small>'+T("Nivel")+'</small>'+[1,2,3,4,5].map(function(i){
       return '<button class="chip" type="button" data-l="'+i+'" aria-pressed="'+(S.level===i)+'">'+T(LV[i])+'</button>';
-    }).join("")+'<button class="chip" type="button" id="help" aria-pressed="'+(!!S.help)+'">'+T("Ver minutos")+'</button>')+
+    }).join("");
+  $("#prefs").innerHTML=
+    (inLearn?'':'<button class="chip" type="button" id="help" aria-pressed="'+(!!S.help)+'">'+T("Ver minutos")+'</button>')+
     '<small>'+T("Reloj")+'</small>'+
     '<button class="chip" type="button" data-f="12" aria-pressed="'+(S.fmt==="12")+'">12 h</button>'+
     '<button class="chip" type="button" data-f="24" aria-pressed="'+(S.fmt==="24")+'">24 h</button>'+
     '<small>'+T("Idioma")+'</small>'+
     '<button class="chip" type="button" data-g="es" aria-pressed="'+(S.lang==="es")+'">ES</button>'+
     '<button class="chip" type="button" data-g="en" aria-pressed="'+(S.lang==="en")+'">EN</button>';
+  var row=$("#levels"), on=$('[aria-pressed="true"]',row);
+  if(on)row.scrollLeft=on.offsetLeft-row.offsetLeft-40;
 }
 function applyHelp(){document.body.classList.toggle("help",!!S.help)}
 function go(m){
@@ -559,13 +576,15 @@ $("#tabs").addEventListener("click",function(e){
   var b=e.target.closest(".tab"); if(!b)return;
   go(b.dataset.m); window.scrollTo(0,0);
 });
-$("#levels").addEventListener("click",function(e){
+function onChip(e){
   var c=e.target.closest(".chip"); if(!c)return;
   if(c.dataset.g){S.lang=c.dataset.g;save();applyLang();go(mode);return}
   if(c.dataset.f){S.fmt=c.dataset.f;save();renderLevels();go(mode);return}
   if(c.id==="help"){S.help=!S.help;save();applyHelp();renderLevels();return}
   S.level=Number(c.dataset.l); save(); renderLevels(); go(mode);
-});
+}
+$("#levels").addEventListener("click",onChip);
+$("#prefs").addEventListener("click",onChip);
 $("#snd").addEventListener("click",function(){
   MUTE=!MUTE; try{localStorage.setItem("reloj:mute",MUTE?"1":"0")}catch(e){} sndLabel(); if(!MUTE)beep([660]);
 });
@@ -651,7 +670,7 @@ function quiz(timed){
   var card=view.firstElementChild;
   cleanup=function(){clearInterval(timer);clearTimeout(to)};
   function hud(){
-    $("#s1").textContent=timed?"⏱️ "+left+" s":T("Pregunta {a} de {b}",{a:Math.min(n+1,N),b:N});
+    $("#s1").textContent=timed?"⏱️ "+left+" s":T("Pregunta {a} de {b}",{a:Math.min(locked?n:n+1,N),b:N});
     $("#s2").textContent=T("Aciertos {a}",{a:ok});
     $("#pg").style.width=((timed?left/60:n/N)*100)+"%";
   }
@@ -708,6 +727,7 @@ function quiz(timed){
   }
   if(timed){
     timer=setInterval(function(){
+      if(document.hidden||$(".fam-ov:not([hidden])"))return;
       left--;
       if(left<=0){left=0;finish()}else hud();
     },1000);
@@ -717,7 +737,7 @@ function quiz(timed){
 
 /* ---------- Pon la hora ---------- */
 function setGame(){
-  var N=8, n=0, firstTry=0, target=-1, fails=0, api=null, state="check", done=false;
+  var N=8, n=0, firstTry=0, target=-1, fails=0, failedAt=-1, api=null, state="check", done=false;
   view.innerHTML=
   '<div class="card">'+
     '<div class="stat"><span id="s1"></span><span id="s2"></span></div>'+
@@ -742,7 +762,7 @@ function setGame(){
     target=t;
     var snap=S.level===5?1:5, s;
     do{s=Math.floor(Math.random()*12)*60+(S.level===5?Math.floor(Math.random()*60):5*Math.floor(Math.random()*12))}while(s===target%720);
-    fails=0; state="check";
+    fails=0; failedAt=-1; state="check";
     $("#dig").textContent=fmt(target);
     $("#phr").textContent=phrase(target);
     $("#msg").textContent="";
@@ -761,13 +781,14 @@ function setGame(){
   $("#go").onclick=function(){
     if(done)return;
     if(state==="next"){n++;if(n>=N)return finish();return round()}
+    if(api.total===failedAt)return;
     if(api.total===target%720){
       if(fails===0){firstTry++;S.stars++;save();hudStars()}
       beep([660,880]);
       $("#msg").textContent=fails===0?T("¡Perfecto!"):T("¡Bien! Lo has conseguido.");
       toNext();
     }else{
-      fails++; beep([240,180]);
+      fails++; failedAt=api.total; beep([240,180]);
       if(fails>=2){
         api.set(target);
         $("#msg").textContent=T("Así se pone: {a}.",{a:phrase(target)});

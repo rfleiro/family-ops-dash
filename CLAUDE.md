@@ -7,11 +7,15 @@ No build step, no backend. Read this file before editing anything.
 
     index.html        hub: one card per app
     atlas/ tablas/ mates/ peques/ reloj/    one folder per app, each an index.html
-    shared/core.js, profiles.js, style.css  shared code and design tokens
+    shared/style.css, theme.js, profiles.js  shared look, theme switch, child profiles
+    shared/core.js                          old engine, not loaded by any page
+    STANDARD.md, tools/check-apps.js        look and structure rules, and their check
     shared/vendor/    self-hosted third-party libraries (jsPDF 2.5.1, with licence)
 
 Adding an app: create `<id>/index.html`, then add its card to the hub. Keep the
 look of rfl-ops-dash: flat, Barlow, neutral colours, no emoji.
+`STANDARD.md` is the standard for look and structure; check a page with
+`node tools/check-apps.js` before asking for review.
 Note: no page currently loads `shared/core.js`; check before relying on it.
 
 ## Privacy: this repo is public

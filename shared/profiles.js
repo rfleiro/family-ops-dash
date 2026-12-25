@@ -10,6 +10,8 @@
  *
  * Usage:
  *   FamProfiles.init({app, lang:()=>'es', defaults, normalize, merge, onLoad, onData});
+ *   onLeave() is optional: the picker is opening, so stop any game or timer.
+ *   text is optional: the app's own wording, as {es: {whoTitle: '…', guest: '…'}}.
  *   FamProfiles.save(data); FamProfiles.flush(); FamProfiles.openPicker();
  *   FamProfiles.chip() / FamProfiles.syncEl()  -> elements to place in the page
  */
@@ -31,11 +33,14 @@
       errPush: 'El token no puede escribir (necesita Contents: lectura y escritura).', errNet: 'No se pudo conectar. ¿Hay internet?',
       whoTitle: '¿Quién juega?', loading: 'Cargando…', none: 'Aún no hay nadie. Añade a la primera persona.',
       add: '+ Añadir niño/a', name: 'Nombre', addOk: 'Añadir', cancel: 'Cancelar', saving: 'Guardando…',
+      edit: "Quitar perfiles", editDone: "Hecho", errRemove: "No se pudo quitar el perfil. Revisa la conexión.",
+      removeAsk: function (n) { return '¿Quitar el perfil de ' + n + '? Desaparece de todas las apps y se borra su progreso en esta.'; },
       errAdd: 'No se pudo guardar el perfil. Revisa la conexión.', errLoad: 'No se pudo cargar el perfil. Revisa la conexión.',
       errList: 'No se pudo leer tu repositorio. Revisa la conexión o el token.', retry: 'Reintentar',
       disconnect: 'Desconectar este navegador', disconnectAsk: '¿Desconectar este navegador? Los datos siguen guardados en tu repositorio.',
-      s_ok: '☁ guardado en tu repositorio privado', s_saving: '☁ guardando…', s_dirty: '☁ cambios pendientes de guardar',
-      s_error: '⚠ no se pudo guardar; se reintentará', s_guest: 'Solo en este navegador (invitado)', guestName: 'Invitado',
+      disconnectLose: 'Hay progreso que aún no se ha guardado en tu repositorio y se perderá. ¿Desconectar de todas formas?',
+      s_ok: 'guardado en tu repositorio privado', s_saving: 'guardando…', s_dirty: 'cambios pendientes de guardar',
+      s_error: 'no se pudo guardar; se reintentará', s_guest: 'Solo en este navegador (invitado)', guestName: 'Invitado',
       importAsk: function (n) { return '¿Importar a ' + n + ' el progreso guardado en este navegador?'; }
     },
     en: {
@@ -48,11 +53,14 @@
       errPush: "The token can't write (it needs Contents: read and write).", errNet: "Couldn't connect. Is there internet?",
       whoTitle: "Who's playing?", loading: 'Loading…', none: 'Nobody yet. Add the first person.',
       add: '+ Add child', name: 'Name', addOk: 'Add', cancel: 'Cancel', saving: 'Saving…',
+      edit: "Remove profiles", editDone: "Done", errRemove: "Couldn't remove the profile. Check the connection.",
+      removeAsk: function (n) { return 'Remove the profile of ' + n + '? It disappears from every app, and its progress in this one is deleted.'; },
       errAdd: "Couldn't save the profile. Check the connection.", errLoad: "Couldn't load the profile. Check the connection.",
       errList: "Couldn't read your repository. Check the connection or the token.", retry: 'Retry',
       disconnect: 'Disconnect this browser', disconnectAsk: 'Disconnect this browser? The data stays in your repository.',
-      s_ok: '☁ saved in your private repository', s_saving: '☁ saving…', s_dirty: '☁ changes waiting to be saved',
-      s_error: "⚠ couldn't save; will retry", s_guest: 'This browser only (guest)', guestName: 'Guest',
+      disconnectLose: 'Some progress has not been saved to your repository yet and will be lost. Disconnect anyway?',
+      s_ok: 'saved in your private repository', s_saving: 'saving…', s_dirty: 'changes waiting to be saved',
+      s_error: "couldn't save; will retry", s_guest: 'This browser only (guest)', guestName: 'Guest',
       importAsk: function (n) { return 'Import the progress saved in this browser into ' + n + "'s profile?"; }
     },
     gl: {
@@ -65,20 +73,23 @@
       errPush: 'O token non pode escribir (precisa Contents: lectura e escritura).', errNet: 'Non se puido conectar. Hai internet?',
       whoTitle: 'Quen xoga?', loading: 'Cargando…', none: 'Aínda non hai ninguén. Engade a primeira persoa.',
       add: '+ Engadir neno/a', name: 'Nome', addOk: 'Engadir', cancel: 'Cancelar', saving: 'Gardando…',
+      edit: "Quitar perfís", editDone: "Feito", errRemove: "Non se puido quitar o perfil. Revisa a conexión.",
+      removeAsk: function (n) { return 'Quitar o perfil de ' + n + '? Desaparece de todas as apps e bórrase o seu progreso nesta.'; },
       errAdd: 'Non se puido gardar o perfil. Revisa a conexión.', errLoad: 'Non se puido cargar o perfil. Revisa a conexión.',
       errList: 'Non se puido ler o teu repositorio. Revisa a conexión ou o token.', retry: 'Reintentar',
       disconnect: 'Desconectar este navegador', disconnectAsk: 'Desconectar este navegador? Os datos seguen gardados no teu repositorio.',
-      s_ok: '☁ gardado no teu repositorio privado', s_saving: '☁ gardando…', s_dirty: '☁ cambios pendentes de gardar',
-      s_error: '⚠ non se puido gardar; reintentarase', s_guest: 'Só neste navegador (convidado)', guestName: 'Convidado',
+      disconnectLose: 'Hai progreso que aínda non se gardou no teu repositorio e perderase. Desconectar igualmente?',
+      s_ok: 'gardado no teu repositorio privado', s_saving: 'gardando…', s_dirty: 'cambios pendentes de gardar',
+      s_error: 'non se puido gardar; reintentarase', s_guest: 'Só neste navegador (convidado)', guestName: 'Convidado',
       importAsk: function (n) { return 'Importar a ' + n + ' o progreso gardado neste navegador?'; }
     }
   };
 
   var opts = null, conn = null, profiles = [], active = null, data = null, remoteSha = null;
-  var dirty = false, ver = 0, saving = false, flushT = null, pendingImport = null;
+  var dirty = false, ver = 0, session = 0, nav = 0, saving = null, flushT = null, pendingImport = null;
   var ui = {}, syncState = 'off';
 
-  function tr(k) { var l = (opts && opts.lang && opts.lang()) || 'es'; var d = T[l] || T.es; return d[k] !== undefined ? d[k] : T.es[k]; }
+  function tr(k) { var l = (opts && opts.lang && opts.lang()) || 'es'; var own = opts && opts.text && opts.text[l]; if (own && own[k] !== undefined) return own[k]; var d = T[l] || T.es; return d[k] !== undefined ? d[k] : T.es[k]; }
   function rj(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function wj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function cacheKey(id) { return opts.app + ':cache:' + id; }
@@ -90,6 +101,8 @@
   function api(method, path, body) {
     var o = { method: method, cache: 'no-store', headers: { 'Authorization': 'Bearer ' + conn.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' } };
     if (body) { o.body = JSON.stringify(body); if (o.body.length < 60000) o.keepalive = true; }
+    /* a request that never answers would hold up every later save */
+    if (window.AbortController) { var ac = new AbortController(); o.signal = ac.signal; setTimeout(function () { ac.abort(); }, 20000); }
     return fetch('https://api.github.com/repos/' + conn.repo + '/contents/' + path, o).then(function (r) {
       return r.text().then(function (tx) { var j = {}; try { j = JSON.parse(tx); } catch (e) { } return { status: r.status, json: j }; });
     });
@@ -140,30 +153,46 @@
     setSync('dirty');
     if (!flushT) flushT = setTimeout(flush, 15000);
   }
+  /* A save belongs to the profile that started it. If another profile is chosen while
+     it is still running, it finishes with its own data and leaves the new one alone. */
   function flush() {
     clearTimeout(flushT); flushT = null;
-    if (!active || active === 'guest' || !conn || !dirty || saving) return Promise.resolve();
-    saving = true; setSync('saving');
-    var me = active, path = pfile(me.id);
+    if (saving) return saving.then(flush);
+    if (!active || active === 'guest' || !conn || !dirty) return Promise.resolve();
+    setSync('saving');
+    var me = active, path = pfile(me.id), d = data, sha = remoteSha, mySession = session;
+    function current() { return active === me && session === mySession; }
     function attempt(n) {
       var v = ver;
-      return putJSON(path, data, remoteSha, opts.app + ': ' + me.name).then(function (r) {
+      if (current()) d = data;
+      return putJSON(path, d, sha, opts.app + ': ' + me.name).then(function (r) {
         if (r.status === 200 || r.status === 201) {
+          if (!current()) {
+            if (conn && (!active || active.id !== me.id)) wj(cacheKey(me.id), { data: d, dirty: false });
+            return;
+          }
           remoteSha = r.json.content.sha;
-          if (ver === v) { dirty = false; wj(cacheKey(me.id), { data: data, dirty: false }); setSync('ok'); }
+          if (ver === v) { dirty = false; wj(cacheKey(me.id), { data: d, dirty: false }); setSync('ok'); }
           else { setSync('dirty'); flushT = setTimeout(flush, 3000); }
           return;
         }
         if ((r.status === 409 || r.status === 422) && n < 2) {
           return getJSON(path).then(function (rem) {
-            if (rem) { data = opts.merge(rem.data, data); remoteSha = rem.sha; if (opts.onData) opts.onData(data); } else remoteSha = null;
-            ver++; return attempt(n + 1);
+            var mine = current();
+            sha = rem ? rem.sha : null;
+            if (rem) d = opts.merge(rem.data, d);
+            if (mine) { data = d; remoteSha = sha; ver++; if (rem && opts.onData) opts.onData(data); }
+            return attempt(n + 1);
           });
         }
         throw new Error('HTTP ' + r.status);
       });
     }
-    return attempt(0).then(function () { saving = false; }, function () { saving = false; setSync('error'); if (!flushT) flushT = setTimeout(flush, 30000); });
+    saving = attempt(0).then(function () { saving = null; }, function () {
+      saving = null;
+      if (current()) { setSync('error'); if (!flushT) flushT = setTimeout(flush, 30000); }
+    });
+    return saving;
   }
 
   /* ── UI (overlay for connect / who + chip) ── */
@@ -181,23 +210,24 @@
     if (document.getElementById('fam-css')) return;
     var st = document.createElement('style'); st.id = 'fam-css';
     st.textContent = [
-      '.fam-ov{position:fixed;inset:0;z-index:50;background:var(--paper,var(--bg,#f5f4ef));display:grid;place-items:center;padding:16px;overflow:auto;color:var(--ink,#1c2230);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
+      '.fam-ov{position:fixed;inset:0;z-index:50;background:var(--paper,var(--bg,#f5f4ef));display:grid;place-items:center;padding:16px;overflow:auto;color:var(--ink,#1c2230);font:15px/1.5 "Barlow",-apple-system,"Segoe UI",system-ui,sans-serif}',
       '.fam-ov[hidden]{display:none}',
-      '.fam-card{width:min(460px,100%);background:var(--card,var(--panel,#fff));border:1px solid var(--line,#dedbd1);border-radius:16px;padding:18px}',
-      '.fam-card h2{margin:0 0 8px;font-size:19px}',
+      '.fam-card{width:min(460px,100%);background:var(--card,var(--panel,#fff));border:1px solid var(--line,#dedbd1);border-radius:10px;padding:18px}',
+      '.fam-card h2{margin:0 0 8px;font:600 18px/1.3 "Barlow Condensed","Arial Narrow",system-ui,sans-serif}',
       '.fam-hint{color:var(--muted,#697181);font-size:13px;margin:0 0 12px}',
       '.fam-card label{display:block;font-size:13px;color:var(--muted,#697181);margin-bottom:10px}',
-      '.fam-card input{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink,#1c2230);background:var(--bg,var(--paper,#f5f4ef));border:1px solid var(--line,#dedbd1);border-radius:10px;padding:9px 11px}',
+      '.fam-card input{display:block;width:100%;margin-top:4px;font:500 16px "Barlow",system-ui,sans-serif;color:var(--ink,#1c2230);background:var(--bg,var(--paper,#f5f4ef));border:1px solid var(--line,#dedbd1);border-radius:6px;padding:9px 11px}',
       '.fam-err{min-height:20px;font-size:13.5px;color:var(--bad,var(--cap,#c0262d));margin-bottom:6px}',
       '.fam-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}',
-      '.fam-btn{font:inherit;font-weight:600;border:1px solid var(--line,#dedbd1);background:var(--chip,#eceae2);color:var(--ink,#1c2230);padding:9px 14px;border-radius:10px;cursor:pointer}',
-      '.fam-btn.p{background:var(--blue,var(--accent,#1f4fd1));border-color:var(--blue,var(--accent,#1f4fd1));color:#fff}',
+      '.fam-btn{font:inherit;font-weight:500;min-height:40px;border:1px solid var(--line,#dedbd1);background:var(--card,var(--panel,#fff));color:var(--ink,#1c2230);padding:8px 14px;border-radius:6px;cursor:pointer}',
+      '.fam-btn.p{background:var(--blue,var(--accent,#1f4fd1));border-color:var(--blue,var(--accent,#1f4fd1));color:var(--on-accent,#fff)}',
       '.fam-btn.g{background:transparent}',
       '.fam-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}',
-      '.fam-prof{display:flex;align-items:center;gap:10px;font:inherit;font-weight:700;font-size:16px;border:1.5px solid var(--line,#dedbd1);background:var(--card,var(--panel,#fff));color:inherit;border-radius:12px;padding:10px;cursor:pointer;text-align:left}',
+      '.fam-prof{display:flex;align-items:center;gap:10px;font:600 17px "Barlow Condensed","Arial Narrow",system-ui,sans-serif;border:1px solid var(--line,#dedbd1);background:var(--card,var(--panel,#fff));color:inherit;border-radius:10px;padding:10px;cursor:pointer;text-align:left}',
+      '.fam-list.edit .fam-prof{border-color:var(--bad,var(--cap,#c0262d))}.fam-list.edit .fam-prof::after{content:"\\00d7";margin-left:auto;color:var(--bad,var(--cap,#c0262d))}',
       '.fam-prof:hover{border-color:var(--blue,var(--accent,#1f4fd1))}',
-      '.fam-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}',
-      '.fam-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line,#dedbd1);background:var(--card,var(--panel,#fff));color:var(--ink,#1c2230);border-radius:999px;padding:2px 11px 2px 3px;cursor:pointer;font:600 13px system-ui,sans-serif}',
+      '.fam-av{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:600;flex:none}',
+      '.fam-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line,#dedbd1);background:var(--card,var(--panel,#fff));color:var(--ink,#1c2230);border-radius:6px;padding:2px 10px 2px 3px;cursor:pointer;font:600 13px "Barlow",system-ui,sans-serif}',
       '.fam-chip .fam-av{width:24px;height:24px;font-size:12px}',
       '.fam-sync{font-size:12px;color:var(--muted,#697181)}.fam-sync.err{color:var(--bad,var(--cap,#c0262d))}',
       '.fam-foot{margin-top:14px;display:flex;gap:12px;flex-wrap:wrap}',
@@ -224,7 +254,10 @@
   function showOv(on) { ui.ov.hidden = !on; }
   function card(title) { ui.card.innerHTML = ''; ui.card.appendChild(h('h2', { text: title })); return ui.card; }
 
+  /* nav changes each time the player goes somewhere else; an answer that arrives late
+     compares it and gives way */
   function openConnect() {
+    var here = ++nav;
     var c = card(tr('connectTitle')), repo, tok, err;
     c.appendChild(h('p', { 'class': 'fam-hint', text: tr('connectInfo') }));
     repo = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', value: 'rfleiro/FamilyOps' });
@@ -241,6 +274,7 @@
       fetch('https://api.github.com/repos/' + r, { cache: 'no-store', headers: { 'Authorization': 'Bearer ' + tk, 'Accept': 'application/vnd.github+json' } })
         .then(function (res) { return res.json().then(function (j) { return { s: res.status, j: j }; }); })
         .then(function (x) {
+          if (here !== nav) return;
           if (x.s === 401) return fail(tr('err401'));
           if (x.s === 404) return fail(tr('err404'));
           if (x.s !== 200) return fail(tr('errHttp') + x.s + '.');
@@ -257,10 +291,12 @@
     showOv(true);
   }
   function guest() {
+    nav++;
     active = 'guest'; data = opts.normalize(rj(opts.app + ':guest') || (opts.legacy && opts.legacy()));
     setSync('guest'); updateChip(); showOv(false); opts.onLoad(data, 'guest');
   }
   function openWho(auto) {
+    var here = ++nav, editing = false;
     var c = card(tr('whoTitle')), msg = h('div', { 'class': 'fam-hint', text: tr('loading') }), list = h('div', { 'class': 'fam-list' });
     c.appendChild(msg); c.appendChild(list);
     showOv(true);
@@ -268,7 +304,7 @@
       list.innerHTML = '';
       profiles.forEach(function (p) {
         var b = h('button', { 'class': 'fam-prof', type: 'button' }, [avatar(p.name, p.color), h('span', { text: p.name })]);
-        b.onclick = function () { select(p); };
+        b.onclick = function () { if (editing) remove(p); else select(p); };
         list.appendChild(b);
       });
       msg.textContent = profiles.length ? '' : tr('none');
@@ -280,14 +316,15 @@
       add.onclick = function () { addRow.hidden = false; nm.value = ''; nm.focus(); };
       cn.onclick = function () { addRow.hidden = true; };
       function doAdd() {
-        var name = nm.value.trim(); if (!name) return;
+        var name = nm.value.trim(); if (!name || ok.disabled) return;
         var p = { id: slug(name) + '-' + Math.random().toString(36).slice(2, 6), name: name, color: COLORS[profiles.length % COLORS.length] };
-        msg.textContent = tr('saving');
+        msg.textContent = tr('saving'); ok.disabled = true;
         updateProfiles(function (l) { l.push(p); return l; }, 'profiles: add').then(function () {
+          if (here !== nav) return;
           var lg = opts.legacy && opts.legacy();
           if (profiles.length === 1 && lg && opts.hasLegacy && opts.hasLegacy(lg) && confirm(tr('importAsk')(name))) pendingImport = opts.normalize(lg);
           select(p);
-        }).catch(function () { msg.textContent = tr('errAdd'); });
+        }).catch(function () { msg.textContent = tr('errAdd'); ok.disabled = false; });
       }
       ok.onclick = doAdd;
       nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') doAdd(); });
@@ -297,45 +334,88 @@
       var gb = h('button', { type: 'button', text: tr('guest') }); gb.onclick = guest;
       var db = h('button', { type: 'button', text: tr('disconnect') });
       db.onclick = function () {
-        if (!confirm(tr('disconnectAsk'))) return;
-        try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(':cache:') > 0) localStorage.removeItem(k); }); localStorage.removeItem(KEYS.conn); localStorage.removeItem(KEYS.last); localStorage.removeItem('peques:name'); } catch (e) { }
+        var caches = [];
+        try { caches = Object.keys(localStorage).filter(function (k) { return k.indexOf(':cache:') > 0; }); } catch (e) { }
+        var unsaved = caches.some(function (k) { var x = rj(k); return x && x.dirty; });
+        if (!confirm(tr(unsaved ? 'disconnectLose' : 'disconnectAsk'))) return;
+        try { caches.forEach(function (k) { localStorage.removeItem(k); }); localStorage.removeItem(KEYS.conn); localStorage.removeItem(KEYS.last); localStorage.removeItem('peques:name'); } catch (e) { }
         conn = null; active = null; profiles = []; dirty = false; updateChip(); setSync('off'); openConnect();
       };
-      c.appendChild(h('div', { 'class': 'fam-foot' }, [gb, db]));
+      var eb = h('button', { type: 'button', text: tr('edit') });
+      eb.hidden = !profiles.length;
+      eb.onclick = function () {
+        editing = !editing; eb.textContent = tr(editing ? 'editDone' : 'edit');
+        list.classList.toggle('edit', editing);
+      };
+      c.appendChild(h('div', { 'class': 'fam-foot' }, [gb, eb, db]));
     }
     loadProfiles().then(function () {
+      if (here !== nav) return;
       var last = null; try { last = localStorage.getItem(KEYS.last); } catch (e) { }
       var p = auto && profiles.filter(function (x) { return x.id === last; })[0];
       if (p) { select(p); return; }
       render();
     }).catch(function () {
+      if (here !== nav) return;
       msg.textContent = tr('errList');
       var rb = h('button', { 'class': 'fam-btn', type: 'button', text: tr('retry') }); rb.onclick = function () { openWho(auto); };
       list.appendChild(rb);
     });
   }
+  /* the list is shared, so the child leaves every app; only this app's progress file goes */
+  function remove(p) {
+    if (!confirm(tr('removeAsk')(p.name))) return;
+    var here = ++nav, wait = saving || Promise.resolve();
+    if (active && active.id === p.id) { active = null; dirty = false; session++; updateChip(); setSync('off'); }
+    var c = card(tr('whoTitle')), msg = h('div', { 'class': 'fam-hint', text: tr('saving') }); c.appendChild(msg);
+    wait.then(function () {
+      return updateProfiles(function (l) { return l.filter(function (x) { return x.id !== p.id; }); }, 'profiles: remove');
+    }).then(function () {
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.slice(-(p.id.length + 7)) === ':cache:' + p.id) localStorage.removeItem(k); });
+        if (localStorage.getItem(KEYS.last) === p.id) localStorage.removeItem(KEYS.last);
+      } catch (e) { }
+      return getJSON(pfile(p.id)).then(function (r) {
+        return r && api('DELETE', pfile(p.id), { message: opts.app + ': remove progress', sha: r.sha }).then(function (w) {
+          if (w.status !== 200) throw new Error('GitHub ' + w.status);
+        });
+      });
+    }).then(function () { if (here === nav) openWho(false); }, function () {
+      if (here !== nav) return;
+      msg.textContent = tr('errRemove');
+      setTimeout(function () { if (here === nav) openWho(false); }, 2500);
+    });
+  }
   function select(p) {
+    var here = ++nav;
     var c = card(tr('whoTitle')); c.appendChild(h('div', { 'class': 'fam-hint', text: tr('loading') })); showOv(true);
     var cache = rj(cacheKey(p.id));
     getJSON(pfile(p.id)).then(function (r) {
+      if (here !== nav) return;
       var s = r ? opts.normalize(r.data) : null; remoteSha = r ? r.sha : null; dirty = false;
       if (cache && cache.dirty && cache.data) { s = s ? opts.merge(s, cache.data) : opts.normalize(cache.data); dirty = true; }
       if (!s && pendingImport) { s = pendingImport; dirty = true; }
       pendingImport = null;
       begin(p, s || opts.defaults());
     }).catch(function () {
+      if (here !== nav) return;
       if (cache && cache.data) { remoteSha = null; dirty = !!cache.dirty; begin(p, opts.normalize(cache.data)); setSync('error'); }
-      else { card(tr('whoTitle')).appendChild(h('div', { 'class': 'fam-err', text: tr('errLoad') })); setTimeout(function () { openWho(false); }, 2500); }
+      else { card(tr('whoTitle')).appendChild(h('div', { 'class': 'fam-err', text: tr('errLoad') })); setTimeout(function () { if (here === nav) openWho(false); }, 2500); }
     });
   }
   function begin(p, d) {
-    active = p; data = d; ver++;
+    active = p; data = d; ver++; session++;
     try { localStorage.setItem(KEYS.last, p.id); } catch (e) { }
     setSync(dirty ? 'dirty' : 'ok'); updateChip(); showOv(false);
     if (dirty) { wj(cacheKey(p.id), { data: data, dirty: true }); clearTimeout(flushT); flushT = setTimeout(flush, 1500); }
     opts.onLoad(data, p);
   }
-  function openPicker() { flush().then(function () { if (!conn) openConnect(); else openWho(false); }); }
+  function openPicker() {
+    /* wait for the save, but not for ever: with a bad connection it can finish later */
+    if (opts.onLeave) opts.onLeave();
+    Promise.race([flush(), new Promise(function (r) { setTimeout(r, 4000); })])
+      .then(function () { if (!conn) openConnect(); else openWho(false); });
+  }
 
   function init(o) {
     opts = o; conn = rj(KEYS.conn);

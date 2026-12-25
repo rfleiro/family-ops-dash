@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .back{padding:0 8px;white-space:nowrap}
 .theme{padding:0}
 .back:hover,.theme:hover{background:var(--chip);color:var(--ink)}
-@media (max-width:480px){.back .bt{display:none}}
+@media (max-width:480px){.back{font-size:20px}.back .bt{display:none}}
 .sync{font-size:12px;color:var(--muted);margin:-4px 0 10px;min-height:16px}
 .sync.err{color:var(--bad)}
 
